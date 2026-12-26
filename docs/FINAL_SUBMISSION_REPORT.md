@@ -1,0 +1,55 @@
+# Final submission report
+
+Last updated 26 Dec 2026. Environment: Windows 11, Python 3.14.0, PostgreSQL 16, Node 24.11.1, `mcp` 2.4.1, `groq` 1.7.0. An item is marked done only if it was executed. Details are in [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md).
+
+## "What you built, in 3 lines" (submission form, ≤ 600 characters)
+
+```
+Twiggy Genie: a food-ordering agent plus a remote MCP server (/mcp, 8 typed tools) over the official 120-restaurant dataset; it orders only after you approve the exact preview, and allergen, diet, budget and injected-menu traps are blocked by deterministic code, not the model.
+Built with FastAPI, PostgreSQL and the official MCP SDK; Groq gpt-oss-20b only extracts intent (strict JSON Schema, rule-based fallback); an independent oracle evaluates it, with 238 tests.
+Next: time-of-day availability, multi-restaurant baskets, a shared rate limiter.
+```
+
+## Against the official evaluation checklist
+
+| Area (points) | What we deliver | Evidence |
+|---|---|---|
+| Auth and data model (10) | Hashed tokens (SHA-256), Argon2id passwords, every query scoped by user id, strict request models, versioned profiles/carts/catalogue, immutable order snapshots | security + integration tests; ARCHITECTURE.md data model |
+| Commerce API (15) | Diet/allergen/city/price/ETA filters, haversine + prep ETA, closed restaurants blocked at add/preview/place, lifecycle simulator, cancellation window | unit + integration tests; oracle recomputes ETA and prices with 0 mismatches |
+| MCP server (20) | Exactly 8 tools at exactly `/mcp`, typed `outputSchema` envelopes, Bearer auth, snapshot-bound confirmations, ₹2000 reconfirmation, idempotent replay | official MCP client over HTTP (legacy + current protocol); MCP Inspector on the live URL is in DEPLOYMENT_VERIFICATION.md |
+| Agent quality (20) | Multi-turn edits (set/append/swap/remove), clarifying questions, preview ticket, explicit approval parser, ask before switching restaurant | agent tests; eval 17/17 feasible orders |
+| Guardrails (15) | Allergen aliases and unverifiable terms, nested diet sets, budget and order caps, raw descriptions never served, tighten-only constraints | Hypothesis tests; eval: 0 critical / 0 constraint violations |
+| Evals (10) | Reproducible runner, independent oracle (no app imports), separate FakeLLM and Groq reports, honest failure analysis | EVALUATION.md; `eval/results/latest-fake.md` |
+| Engineering (10) | README, ARCHITECTURE (diagram, data model, trade-offs), 238 tests, ruff clean, Docker + Railway config | this repo; deployment by the team |
+| Bonus (+30) | Web app with live tracking and model/fallback indicator; session lease; Groq circuit breaker; demo logins; PowerShell scripts | — |
+
+## Production-readiness checklist
+
+| Item | Status |
+|---|---|
+| 238 tests pass on real PostgreSQL (unit, integration, MCP protocol, agent, security) | ✅ done 26 Dec |
+| Groq adapter: mocked tests for valid/invalid output, 401, 429, timeout, network, unknown model, fallback, tokens | ✅ done (21 unit tests) |
+| DB URL normalisation (`postgres://`, `postgresql://`, `postgresql+psycopg://`) | ✅ tested |
+| `ruff check` | ✅ all checks passed |
+| Frontend production build (tsc strict) | ✅ done |
+| Fresh migration + dataset seed + `verify_seed.py` | ✅ done |
+| Demo logins created idempotently | ✅ done |
+| FakeLLM eval: 37/40, 17/17 feasible, 0 critical | ✅ done (`latest-fake.md`) |
+| Secret hygiene: `.env` ignored, keys never printed or logged | ✅ checked |
+| Groq live check (`scripts/check_groq.py`) | ⏳ needs your `GROQ_API_KEY` |
+| Groq live eval (`latest-groq.md`) | ⏳ needs your `GROQ_API_KEY` |
+| Docker image build | ⏳ Railway builds it (no Docker on this machine) |
+| Railway deployment + 10 live checks | ⏳ docs/DEPLOYMENT_VERIFICATION.md |
+| Public GitHub repo (created after 21 Dec), no secrets in history | ⏳ team |
+| Live link works in an incognito window | ⏳ after deployment |
+
+## Model benchmark
+
+| Model | Measured | Result |
+|---|---|---|
+| FakeLLM `fake-rules-v1` | Full eval, 40 intents + 5b | 37/40 expectations, 17/17 feasible, 0 critical; model call < 1 ms |
+| Groq `openai/gpt-oss-20b` | — | **Not measured yet.** Run `scripts/check_groq.py`, then the eval; fill this row from `latest-groq.md` |
+| Gemini `gemini-3.5-flash-lite` | One live request (`check_gemini.py`) | Valid intent, about 5 s. No eval run |
+| Gemini `gemini-3.5-flash` | Two live requests | Valid intent, 13–17 s |
+
+No accuracy is claimed for any model without an eval run.

@@ -1,0 +1,50 @@
+{
+  "search_restaurants": {
+    "n": 20,
+    "median_ms": 14.3,
+    "p95_ms": 15.6,
+    "max_ms": 120.8
+  },
+  "get_menu": {
+    "n": 20,
+    "median_ms": 10.6,
+    "p95_ms": 13.9,
+    "max_ms": 25.0
+  },
+  "add_to_cart": {
+    "n": 20,
+    "median_ms": 10.4,
+    "p95_ms": 14.3,
+    "max_ms": 37.8
+  },
+  "view_cart": {
+    "n": 20,
+    "median_ms": 6.8,
+    "p95_ms": 9.0,
+    "max_ms": 30.7
+  },
+  "preview_order": {
+    "n": 20,
+    "median_ms": 8.7,
+    "p95_ms": 11.2,
+    "max_ms": 29.7
+  },
+  "place_order": {
+    "n": 20,
+    "median_ms": 11.2,
+    "p95_ms": 12.5,
+    "max_ms": 34.3
+  },
+  "track_order": {
+    "n": 20,
+    "median_ms": 5.6,
+    "p95_ms": 7.1,
+    "max_ms": 24.1
+  },
+  "cancel_order": {
+    "n": 20,
+    "median_ms": 5.6,
+    "p95_ms": 7.3,
+    "max_ms": 14.3
+  }
+}

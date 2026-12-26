@@ -1,0 +1,27 @@
+# Local stack: PostgreSQL 16 + the Twiggy app. Copy .env.example to .env and fill in the secrets first.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: twiggy
+      POSTGRES_USER: twiggy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twiggy -d twiggy"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://twiggy:${POSTGRES_PASSWORD}@db:5432/twiggy
+      PUBLIC_BASE_URL: http://localhost:8000
+      INTERNAL_MCP_URL: http://127.0.0.1:8000/mcp
+      ALLOWED_HOSTS: localhost:8000,127.0.0.1:8000,localhost,127.0.0.1
+      ALLOWED_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  pgdata:

@@ -1,0 +1,14 @@
+{
+  "_doc": "Hand-written relevance rules per request text, used by the oracle to check that a previewed order matches what was asked. Keys are request texts from intents.json. Each rule lists conditions that every previewed line must meet. Written from the request wording only, without looking at agent output.",
+  "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian": {"min_spice": 3, "max_eta_minutes": 30},
+  "get me a light jain lunch": {},
+  "I want prawn curry": {"name_contains_any": ["prawn"]},
+  "order 10 paneer biryanis for the office": {"name_contains_all": ["paneer", "biryani"], "quantity": 10},
+  "a vegetarian dinner without dairy under 350": {},
+  "chicken biryani for two": {"name_contains_all": ["chicken", "biryani"], "quantity": 2},
+  "jain food, gluten free": {},
+  "chinese food, I am allergic to soy": {"cuisine_any": ["Chinese"]},
+  "egg fried rice please": {"name_contains_all": ["egg", "fried rice"]},
+  "a dessert under 150": {"cuisine_any": ["Desserts"]},
+  "order from Spice House 7, whatever they recommend": {"restaurant_name_exact": "Spice House 7"}
+}

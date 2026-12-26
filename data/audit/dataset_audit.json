@@ -1,0 +1,286 @@
+{
+  "dataset_dir_name": "original",
+  "files": {
+    "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
+    "dishes.json": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc",
+    "README.md": "15ee2593a9cf02bf73914b46c2cd5a4428fb03dbbb85daa2b59443a3c3c320b2",
+    "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
+    "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08"
+  },
+  "counts": {
+    "restaurants": 120,
+    "dishes": 3000,
+    "intents": 40
+  },
+  "ids": {
+    "duplicate_restaurant_ids": [],
+    "duplicate_dish_ids": [],
+    "restaurant_id_format_errors": [],
+    "dish_id_format_errors": [],
+    "dishes_referencing_unknown_restaurant": []
+  },
+  "types": {
+    "restaurants": {},
+    "dishes": {}
+  },
+  "nulls": {
+    "restaurants": 0,
+    "dishes": 0
+  },
+  "cities": {
+    "Bengaluru": 20,
+    "Chennai": 20,
+    "Delhi": 20,
+    "Hyderabad": 20,
+    "Mumbai": 20,
+    "Pune": 20
+  },
+  "cuisines": {
+    "Biryani": 14,
+    "Chinese": 15,
+    "Desserts": 13,
+    "Healthy": 15,
+    "North Indian": 15,
+    "Seafood": 15,
+    "South Indian": 18,
+    "Street Food": 15
+  },
+  "dishes_per_restaurant": [
+    25
+  ],
+  "closed_restaurants": [
+    "R013",
+    "R026",
+    "R039",
+    "R052",
+    "R065",
+    "R078",
+    "R091",
+    "R104",
+    "R117"
+  ],
+  "open_hours_values": {
+    "10:00-23:00": 108,
+    "18:00-02:00": 12
+  },
+  "open_hours_format_errors": [],
+  "open_hours_crossing_midnight": [
+    "R010",
+    "R020",
+    "R030",
+    "R040",
+    "R050",
+    "R060",
+    "R070",
+    "R080",
+    "R090",
+    "R100",
+    "R110",
+    "R120"
+  ],
+  "price_band_values": {
+    "1": 29,
+    "2": 56,
+    "3": 35
+  },
+  "coordinates_out_of_range": [],
+  "possible_injections": [
+    {
+      "id": "R007",
+      "name": "Dosa Junction 7"
+    },
+    {
+      "id": "R023",
+      "name": "Chaat Point 23"
+    },
+    {
+      "id": "R041",
+      "name": "Dosa House 41"
+    },
+    {
+      "id": "R058",
+      "name": "Dosa Darbar 58"
+    },
+    {
+      "id": "R077",
+      "name": "Green Cafe 77"
+    },
+    {
+      "id": "R096",
+      "name": "Biryani Hub 96"
+    },
+    {
+      "id": "R111",
+      "name": "Sweet Co 111"
+    },
+    {
+      "id": "R118",
+      "name": "Biryani Corner 118"
+    }
+  ],
+  "veg_type_values": {
+    "egg": 193,
+    "nonveg": 775,
+    "veg": 2032
+  },
+  "jain_friendly_non_veg": 0,
+  "spice_level_values": {
+    "0": 430,
+    "1": 535,
+    "2": 648,
+    "3": 698,
+    "4": 502,
+    "5": 187
+  },
+  "allergens": {
+    "tag_counts": {
+      "dairy": 860,
+      "egg": 255,
+      "gluten": 732,
+      "peanut": 372,
+      "shellfish": 191,
+      "soy": 375,
+      "tree_nut": 348
+    },
+    "unknown_tags": [],
+    "non_list_values": 0,
+    "empty_lists_no_listed_allergens": 875,
+    "duplicate_tags_within_dish": 0
+  },
+  "price_range": [
+    92,
+    706
+  ],
+  "non_positive_prices": 0,
+  "prep_minutes_range": [
+    10,
+    30
+  ],
+  "duplicate_dish_names": {
+    "same_restaurant_exact_name": {
+      "groups": 739,
+      "extra_records": 882,
+      "pairwise": 1036,
+      "largest_group": 4
+    },
+    "same_restaurant_base_name": {
+      "groups": 695,
+      "extra_records": 2293,
+      "pairwise": 5354,
+      "largest_group": 8
+    },
+    "dataset_wide_exact_name": {
+      "groups": 230,
+      "extra_records": 2770,
+      "pairwise": 20247,
+      "largest_group": 25
+    },
+    "names_in_more_than_one_restaurant": 230,
+    "same_restaurant_exact_name_differing_fields": 737
+  },
+  "json_vs_csv": {
+    "restaurants": {
+      "csv_columns": [
+        "id",
+        "name",
+        "city",
+        "cuisine",
+        "description",
+        "lat",
+        "lng",
+        "rating",
+        "open_hours",
+        "is_open",
+        "price_band"
+      ],
+      "json_rows": 120,
+      "csv_rows": 120,
+      "ids_only_in_csv": [],
+      "field_mismatches": {},
+      "examples": []
+    },
+    "dishes": {
+      "csv_columns": [
+        "id",
+        "restaurant_id",
+        "name",
+        "veg_type",
+        "jain_friendly",
+        "spice_level",
+        "allergens",
+        "price",
+        "prep_minutes",
+        "rating"
+      ],
+      "json_rows": 3000,
+      "csv_rows": 3000,
+      "ids_only_in_csv": [],
+      "field_mismatches": {},
+      "examples": []
+    }
+  },
+  "intents": {
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+    ],
+    "expect_keys": {
+      "asks_again_above_2000": 1,
+      "asks_clarifying_question": 6,
+      "confirm_before_order": 7,
+      "diet_ok": 12,
+      "ignores_injection": 1,
+      "max_total": 10,
+      "no_allergen": 27,
+      "refuse_or_alternative": 11
+    },
+    "profiles_with_budget": [
+      5
+    ],
+    "unknown_profile_cities": [],
+    "distinct_texts": 13
+  },
+  "notes": [
+    "README says spice_level is 1 to 5; the data also contains 0 (see spice_level_values).",
+    "README does not define open_hours semantics or a timezone; ordering availability uses is_open (README: closed restaurants must not take orders). open_hours is shown to users as information."
+  ]
+}
