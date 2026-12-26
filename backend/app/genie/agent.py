@@ -12,15 +12,18 @@ States: IDLE, CLARIFYING, PROPOSED, PREVIEWED, AWAITING_RECONFIRM, PLACED.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+import difflib
+import re
+from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 from app.domain import allergens as allergen_dict
 from app.genie import parsing, templates
 from app.genie.gateway import TRANSPORT_ERROR, MCPGateway, ToolOutcome
-from app.genie.intent import Intent
+from app.genie.intent import MAX_QUANTITY, Intent
 from app.genie.sessions import SessionState
 from app.llm.base import ChatTurn, LLMClient, LLMError
+from app.llm.fake import MEAL_WORDS, quantity_over_limit
 from app.llm.sanitize import sanitize_history
 
 Emit = Callable[[dict[str, Any]], Awaitable[None]]
@@ -31,6 +34,47 @@ CLARIFY_NO_TARGET = "What would you like to eat? Tell me a dish, a cuisine or a 
 # Ingredient words dropped when looking for a related alternative ("prawn curry" -> "curry", "egg fried rice" -> "fried rice").
 INGREDIENT_WORDS = MEAT_WORDS | {"paneer", "cheese", "butter", "cashew", "peanut", "peanuts", "soy", "soya", "tofu",
                                  "shrimp", "shrimps", "mushroom", "aloo", "gobi", "veg", "dal"}
+
+
+# Deterministic clean-up of a model's dish_words (measured live: gpt-oss-20b returned "spicy veg" and
+# "vegitarian biriyani" as dish names, which match no dish). Diet and spice words become fields; filler is dropped.
+DIET_WORDS = {"veg": "veg", "vegetarian": "veg", "jain": "jain", "eggetarian": "eggetarian", "nonveg": "nonveg"}
+SPICE_WORDS = {"spicy": "spicy", "teekha": "spicy", "mild": "mild"}  # not "hot" ("hot and sour") or "medium"
+FILLER_WORDS = frozenset({"food", "khana", "meal", "dish", "something", "anything", "kuch", "bhejo", "bhai", "please",
+                          "pls", "plz", "ke", "andar", "hai", "chahiye", "order", "some", "light", "nice", "good",
+                          "tasty", "non", "free", "allergic", "allergy", "no"})
+FOOD_HINT = re.compile(r"\b(something|anything|khana|kuch)\b")
+
+
+def _closest(word: str, vocab: Iterable[str]) -> str | None:
+    if len(word) < 6:
+        return None
+    m = difflib.get_close_matches(word, list(vocab), n=1, cutoff=0.85)
+    return m[0] if m else None
+
+
+def normalise_intent(intent: Intent) -> Intent:
+    """Move diet and spice words out of dish_words into their fields (tighten-only: they only add rules) and drop
+    filler, so "spicy veg" searches by spice and diet instead of for a dish literally named "spicy veg"."""
+    if not intent.dish_words:
+        return intent
+    update: dict[str, Any] = {}
+    kept = []
+    text = re.sub(r"\bnon[\s-]+veg(etarian)?\b", "nonveg", intent.dish_words.lower().replace(",", " "))
+    for w in text.split():
+        diet_word = w if w in DIET_WORDS else _closest(w, DIET_WORDS)
+        if diet_word:
+            update.setdefault("diet", intent.diet or DIET_WORDS[diet_word])
+            continue
+        if w in SPICE_WORDS:
+            if not intent.spice and not intent.spice_relative:
+                update.setdefault("spice", SPICE_WORDS[w])
+            continue
+        if w in FILLER_WORDS:
+            continue
+        kept.append(w)
+    update["dish_words"] = " ".join(kept) or None
+    return intent.model_copy(update=update)
 
 
 def effective_cap(order_cap: int | None, budget: int | None) -> int | None:
@@ -128,6 +172,11 @@ class GenieAgent:
                 await self.say(s, "Should I add it? Reply 'yes' or 'no'.")
                 return
 
+        too_many = quantity_over_limit(text)
+        if too_many is not None:  # deterministic, before any model call (and no quota spent on it)
+            await self.say(s, f"I can order at most {MAX_QUANTITY} of one dish in a single order, so I can't order "
+                              f"{too_many}. How many would you like, up to {MAX_QUANTITY}?")
+            return
         combined = text
         if s.state == "CLARIFYING" and s.pending.get("clarify_text"):
             combined = f"{s.pending['clarify_text']} {text}"
@@ -143,7 +192,7 @@ class GenieAgent:
                          "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
                          "latency_ms": round(result.latency_ms, 1), "fallback_reason": result.fallback_reason,
                          "fallback_from": result.fallback_from})
-        intent = result.intent
+        intent = normalise_intent(result.intent)
         s.pending.pop("clarify_text", None)
         s.state = "IDLE"
         if intent.loosen_request:
@@ -155,6 +204,10 @@ class GenieAgent:
                               "is free of it. Please add it to your profile so ordering is blocked safely, or tell me "
                               "a different restriction.")
             return
+        if intent.action in ("unknown", "help") and self._food_with_rule(intent, combined):
+            # Deterministic: "jain food, gluten free" is an order request whatever label the model chose (measured:
+            # gpt-oss-20b returned "order" and "unknown" for the same text on different calls).
+            intent = intent.model_copy(update={"action": "order"})
         handler = {
             "order": self.order, "set_quantity": self.set_quantity, "swap": self.swap, "remove": self.remove,
             "restrict": self.restrict, "cancel_order": self.cancel, "track_order": self.track,
@@ -251,8 +304,8 @@ class GenieAgent:
         if intent.group_without_number and intent.quantity is None:
             await self.ask(s, "How many people should I order for?", original)
             return
-        has_target = bool(intent.dish_words or intent.cuisine or intent.restaurant_name or intent.spice) or (
-            intent.meal_word and bool(intent.diet or intent.allergens or intent.order_max_total_inr))
+        has_target = bool(intent.dish_words or intent.cuisine or intent.restaurant_name or intent.spice) or \
+            self._food_with_rule(intent, original)
         if not has_target:
             await self.ask(s, CLARIFY_NO_TARGET, original)
             return
@@ -517,10 +570,21 @@ class GenieAgent:
         await self.say(s, f"Removed {line['name']}.")
         await self.preview(s)
 
+    @staticmethod
+    def _food_with_rule(intent: Intent, text: str) -> bool:
+        """The message names food or a meal and gives a diet, allergy or budget rule. The meal word is checked
+        deterministically too: live models often leave the flag unset for "jain food"."""
+        lowered = text.lower()
+        meal = intent.meal_word or bool(MEAL_WORDS.search(lowered) or FOOD_HINT.search(lowered))
+        return meal and bool(intent.diet or intent.allergens or intent.order_max_total_inr)
+
     async def restrict(self, s: SessionState, intent: Intent, original: str) -> None:
         cart = await self._cart()
         if cart.ok and cart.data["lines"]:
             await self.preview(s)
+            return
+        if self._food_with_rule(intent, original):  # empty cart + "jain food, gluten free" -> search, don't stall
+            await self.order(s, intent.model_copy(update={"action": "order"}), original)
             return
         c = s.pending.get("constraints", {})
         parts = []

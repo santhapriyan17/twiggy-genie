@@ -79,6 +79,35 @@ async def test_null_optional_fields_validate():
     assert r.intent.action == "help" and r.intent.cuisine is None
 
 
+async def test_null_lists_and_flags_take_defaults():
+    # Seen live: gpt-oss-20b wrote "allergens": null for "a dessert under 150".
+    c, _ = _client(_reply('{"action": "order", "cuisine": "Desserts", "order_max_total_inr": 150, '
+                          '"allergens": null, "meal_word": null, "append": null}'))
+    r = await _run(c)
+    assert r.intent.allergens == [] and r.intent.meal_word is False and r.intent.order_max_total_inr == 150
+
+
+def _json_validate_failed(generation: str):
+    body = {"error": {"message": "Generated JSON does not match the expected schema", "code": "json_validate_failed",
+                      "failed_generation": generation}}
+    return groq.BadRequestError("Error code: 400 - json_validate_failed",
+                                response=httpx.Response(400, request=REQ), body=body)
+
+
+async def test_rejected_generation_is_revalidated_without_a_second_request():
+    c, comp = _client(_json_validate_failed('{"action": "order", "dish_words": "egg fried rice", "allergens": null}'))
+    r = await _run(c)
+    assert r.intent.dish_words == "egg fried rice" and r.intent.allergens == [] and len(comp.calls) == 1
+    assert r.provider == "groq"
+
+
+async def test_rejected_generation_that_is_invalid_is_still_rejected():
+    c, comp = _client(_json_validate_failed('{"action": "order", "quantity": 900}'))
+    with pytest.raises(LLMError) as e:
+        await _run(c)
+    assert e.value.kind == "invalid_output" and len(comp.calls) == 1
+
+
 @pytest.mark.parametrize("content", [
     '{"action": "place_the_order_now"}',          # invalid enum
     '{"action": "order", "quantity": 500}',        # out of the Pydantic bound
@@ -164,6 +193,9 @@ def test_strict_schema_shape():
     text = json.dumps(s)
     assert '"default"' not in text and "maxLength" not in text
     assert {"type": "null"} in s["properties"]["quantity"]["anyOf"]
+    # every property may be null (nulls are dropped before validation, so defaults apply)
+    for name, prop in s["properties"].items():
+        assert {"type": "null"} in prop.get("anyOf", []), name
 
 
 def test_missing_key_is_an_error():

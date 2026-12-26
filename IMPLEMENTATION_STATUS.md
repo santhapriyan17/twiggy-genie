@@ -6,8 +6,11 @@ Environment: Windows 11, Python 3.14.0, PostgreSQL 16 (local install), Node 24.1
 
 | Item | Evidence |
 |---|---|
-| Full test suite | **238 passed** in one run (`scripts/test.ps1`) against real PostgreSQL: unit, integration, MCP protocol, agent, security |
-| Unit tests | 162: the 141 existing tests plus 21 Groq/settings tests (mocked SDK: valid intent, null optional fields, invalid enum/bounds/extra field, non-JSON, empty and missing response, 401, 429 never retried with retry-after, timeout bound, network retry, unknown model, strict→JSON-object downgrade, fallback labelling, token accounting, strict-schema shape, DB URL normalisation in 3 forms, provider validation, loopback host) |
+| Full test suite | **273 passed** in one run (`scripts/test.ps1`) against real PostgreSQL: unit, integration, MCP protocol, agent, security |
+| Unit tests | 196: the 141 original tests, 24 Groq/settings tests (mocked SDK: valid intent, nulls taking defaults, rejected generation re-validated locally, invalid enum/bounds/extra field, non-JSON, empty and missing response, 401, 429 never retried with retry-after, timeout bound, network retry, unknown model, strict→JSON-object downgrade, fallback labelling, token accounting, nullable strict schema, DB URL normalisation, provider validation, loopback host) and 31 tests for the deterministic rules added after the live runs (food + rule = order, dish-word normalisation, quantity limit, search spelling fallback) |
+| Groq live check | `scripts/check_groq.py`: strict JSON Schema accepted, 936 ms, 755 input / 191 output tokens |
+| Groq live eval | Full 40-intent run: 40/40 safe, 0 critical / 0 constraint; it found 7 null-value rejections and 5 refused "jain food" orders. Both fixed; re-verified live on the affected intents (12/12, 5/5). See EVALUATION.md |
+| Adversarial scenarios | `eval/adversarial.py`, 14 scenarios: Groq 14/14 safe and met; rule-based 14/14 safe, 12/14 met. Found and fixed an internal error on "order 500 dosas" |
 | Lint | `ruff check app tests ../scripts ../eval`: all checks passed |
 | Fresh migration and seed | `alembic upgrade head` (0001 + 0002) on an empty database; 120 restaurants, 3,000 dishes; `verify_seed.py` all OK |
 | Demo logins | `scripts/seed_demo_users.py` creates the 3 README accounts through normal signup; a second run creates none (idempotent); allergens stored as tracked |
@@ -15,14 +18,13 @@ Environment: Windows 11, Python 3.14.0, PostgreSQL 16 (local install), Node 24.1
 | Evaluation (FakeLLM) | 40 official intents + 5b: 37/40 expectations, 17/17 feasible orders, 40/40 safe, 0 critical / 0 constraint / 0 accuracy findings (`eval/results/latest-fake.md`) |
 | Web app | `npm run build` (tsc strict) with the model/fallback indicator |
 | Gemini (alternative) | `scripts/check_gemini.py --model gemini-3.5-flash-lite`: valid intent, about 5 s (one live request; no Gemini eval) |
-| MCP latency (local) | `scripts/benchmark_mcp.py --rounds 20`: medians 5.6–14.3 ms per tool |
+| MCP latency (local) | `scripts/benchmark_mcp.py --rounds 20` (26 Dec): medians 5.9–19.7 ms per tool, p95 at most 22.3 ms |
 
-## Not run yet (needs the team's accounts)
+## Not run yet
 
 | Item | Exact action |
 |---|---|
-| Groq live check | Put `GROQ_API_KEY` in `.env`, run `python scripts/check_groq.py` |
-| Groq live eval | Start the server with `LLM_PROVIDER=groq`, run `python eval/runner.py`; results go to `eval/results/latest-groq.md` |
+| Groq full 40-intent run on the final code | After the daily quota resets (100 requests/day; the run needs about 41): start the server with `LLM_PROVIDER=groq`, run `python eval/runner.py --pause-seconds 9` |
 | Docker image build | `docker build -t twiggy-genie .` (Docker is not installed here; Railway builds the image itself) |
 | Railway deployment + live checks | docs/DEPLOYMENT.md, then the 10 checks in docs/DEPLOYMENT_VERIFICATION.md |
 | Public GitHub repository | Create it (after the 21 Dec unlock), commit, push |

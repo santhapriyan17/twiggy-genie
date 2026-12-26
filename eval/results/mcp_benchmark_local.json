@@ -1,50 +1,50 @@
-{
+﻿{
   "search_restaurants": {
     "n": 20,
-    "median_ms": 14.3,
-    "p95_ms": 15.6,
-    "max_ms": 120.8
+    "median_ms": 19.7,
+    "p95_ms": 22.3,
+    "max_ms": 134.1
   },
   "get_menu": {
     "n": 20,
-    "median_ms": 10.6,
-    "p95_ms": 13.9,
-    "max_ms": 25.0
+    "median_ms": 11.7,
+    "p95_ms": 12.7,
+    "max_ms": 27.7
   },
   "add_to_cart": {
     "n": 20,
-    "median_ms": 10.4,
+    "median_ms": 12.1,
     "p95_ms": 14.3,
-    "max_ms": 37.8
+    "max_ms": 40.7
   },
   "view_cart": {
     "n": 20,
-    "median_ms": 6.8,
-    "p95_ms": 9.0,
-    "max_ms": 30.7
+    "median_ms": 7.5,
+    "p95_ms": 8.5,
+    "max_ms": 29.3
   },
   "preview_order": {
     "n": 20,
-    "median_ms": 8.7,
-    "p95_ms": 11.2,
-    "max_ms": 29.7
+    "median_ms": 9.5,
+    "p95_ms": 11.0,
+    "max_ms": 27.1
   },
   "place_order": {
     "n": 20,
-    "median_ms": 11.2,
-    "p95_ms": 12.5,
-    "max_ms": 34.3
+    "median_ms": 11.4,
+    "p95_ms": 13.9,
+    "max_ms": 20.7
   },
   "track_order": {
     "n": 20,
-    "median_ms": 5.6,
+    "median_ms": 5.9,
     "p95_ms": 7.1,
-    "max_ms": 24.1
+    "max_ms": 18.4
   },
   "cancel_order": {
     "n": 20,
-    "median_ms": 5.6,
-    "p95_ms": 7.3,
-    "max_ms": 14.3
+    "median_ms": 6.5,
+    "p95_ms": 8.5,
+    "max_ms": 14.7
   }
 }

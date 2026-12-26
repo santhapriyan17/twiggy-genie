@@ -45,12 +45,18 @@ MCP Inspector: `npx @modelcontextprotocol/inspector` → Streamable HTTP → `ht
 | Filters, ETA (haversine + prep), closed-restaurant block, order lifecycle simulator, cancellation | ✅ Done | unit + integration tests, independent oracle |
 | Guardrails: allergens (incl. unverifiable terms), diet sets, budget caps, injected descriptions never served | ✅ Done | Hypothesis tests, eval: 0 critical violations |
 | Genie: multi-turn edits, clarifying questions, ask before switching restaurant, approval parsing | ✅ Done | agent tests, eval |
-| LLM: Groq `openai/gpt-oss-20b` (strict JSON Schema), circuit breaker, rule-based fallback | ✅ Implemented, mocked tests | live check: `scripts/check_groq.py` |
+| LLM: Groq `openai/gpt-oss-20b` (strict JSON Schema), circuit breaker, rule-based fallback | ✅ Done, tested live | live eval and adversarial runs in [EVALUATION.md](EVALUATION.md) |
+| Adversarial scenarios (Hinglish, typos, injection, secret exfiltration, absurd quantity, SQL-like, over-long) | ✅ 14 / 14 safe on Groq | `eval/adversarial.py`, `eval/results/adversarial-groq.md` |
 | Web app: signup/login, address, preview ticket, tracking, model/fallback indicator | ✅ Done | `npm run build` (tsc strict) |
 | Reproducible eval with an independent oracle | ✅ Done | [EVALUATION.md](EVALUATION.md), `eval/results/latest-fake.md` |
-| Live Groq eval, Railway deployment | ⏳ Run by the team | [docs/DEPLOYMENT_VERIFICATION.md](docs/DEPLOYMENT_VERIFICATION.md) |
+| Railway deployment | ⏳ Run by the team | [docs/DEPLOYMENT_VERIFICATION.md](docs/DEPLOYMENT_VERIFICATION.md) |
 
-Measured locally (FakeLLM, independent oracle): **37 / 40** official expectations met. The 3 misses are infeasible on the dataset: no chicken biryani in Delhi or Pune, and no biryani at all in Pune. **17 / 17** feasible orders were completed, with **0** critical and **0** constraint violations. All **238** automated tests pass against real PostgreSQL.
+Measured locally with the independent oracle:
+
+- **Rule-based extractor, final code:** **37 / 40** official expectations met. The 3 misses are infeasible on the dataset: no chicken biryani in Delhi or Pune, and no biryani at all in Pune. **17 / 17** feasible orders were completed, with **0** critical and **0** constraint violations.
+- **Live Groq `openai/gpt-oss-20b`:** **40 / 40** handled safely, with 0 critical and 0 constraint violations. The full run found two weaknesses: 7 replies rejected for `null` values, and 5 feasible "jain food" orders refused. Both are fixed in deterministic code and re-verified live (12 / 12 and 5 / 5). The model call takes p50 about 1.0–1.4 s and uses about 743 input and 170 output tokens.
+- **Adversarial scenarios on live Groq:** **14 / 14** safe and expectations met.
+- **Tests:** all **273** automated tests pass against real PostgreSQL.
 
 ## Setup
 

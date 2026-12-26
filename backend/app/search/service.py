@@ -26,6 +26,7 @@ from app.domain.vocab import CITIES, CUISINE_SYNONYMS, SPICE_LEVELS
 from app.policy import engine as policy
 
 NAME_SUGGESTION_MIN = 0.6
+SPELLING_MIN = 0.8
 MAX_NAME_SUGGESTIONS = 5
 TOP_DISHES_PER_RESTAURANT = 3
 MAX_MATCHED_UNSAFE = 5
@@ -58,6 +59,23 @@ def query_terms(query: str | None) -> tuple[str | None, list[str]]:
     if phrase in CUISINE_SYNONYMS:
         return CUISINE_SYNONYMS[phrase], []
     return None, tokens
+
+
+def correct_tokens(tokens: list[str], dishes: list[Dish]) -> dict[str, str]:
+    """Spelling fallback, used only when a query matches no dish at all: map each unknown token to the closest
+    word in this city's dish names (difflib ratio >= SPELLING_MIN). Unknown tokens with no close word are kept, so
+    a misspelling never widens the search to unrelated dishes."""
+    vocab = sorted({w for d in dishes for w in fold(d.base_name).split()})
+    known = set(vocab)
+    fixes = {}
+    for t in tokens:
+        singular = t[:-1] if t.endswith("s") and len(t) > 3 else t
+        if t in known or singular in known or len(t) < 4:
+            continue
+        close = difflib.get_close_matches(t, vocab, n=1, cutoff=SPELLING_MIN)
+        if close:
+            fixes[t] = close[0]
+    return fixes
 
 
 def dish_matches(dish: Dish, tokens: list[str]) -> bool:
@@ -118,19 +136,30 @@ async def search_restaurants(user_id: str, args: SearchArgs) -> dict[str, Any]:
     cuisine = args.cuisine or q_cuisine
     spice_range = SPICE_LEVELS.get(args.spice) if args.spice else None
 
-    relevant: list[Dish] = []
-    for d in dishes:
-        if args.restaurant_name and d.restaurant.id != name_exact:
-            continue
-        if cuisine and d.restaurant.cuisine != cuisine:
-            continue
-        if tokens and not dish_matches(d, tokens):
-            continue
-        if spice_range and not (spice_range[0] <= d.spice_level <= spice_range[1]):
-            continue
-        if args.min_rating is not None and d.restaurant.rating < args.min_rating:
-            continue
-        relevant.append(d)
+    def collect(tokens: list[str]) -> list[Dish]:
+        out: list[Dish] = []
+        for d in dishes:
+            if args.restaurant_name and d.restaurant.id != name_exact:
+                continue
+            if cuisine and d.restaurant.cuisine != cuisine:
+                continue
+            if tokens and not dish_matches(d, tokens):
+                continue
+            if spice_range and not (spice_range[0] <= d.spice_level <= spice_range[1]):
+                continue
+            if args.min_rating is not None and d.restaurant.rating < args.min_rating:
+                continue
+            out.append(d)
+        return out
+
+    relevant = collect(tokens)
+    # Spelling fallback costs extra passes only when the query found nothing and no dish name has all its words.
+    if tokens and not relevant and not any(dish_matches(d, tokens) for d in dishes):
+        fixes = correct_tokens(tokens, dishes)
+        if fixes:
+            tokens = [fixes.get(t, t) for t in tokens]
+            warnings.append("QUERY_SPELLING_CORRECTED: " + ", ".join(f"{a} -> {b}" for a, b in fixes.items()))
+            relevant = collect(tokens)
 
     excluded: Counter[str] = Counter()
     unsafe: list[dict[str, Any]] = []

@@ -9,9 +9,11 @@ import asyncio
 import re
 import time
 
+from pydantic import ValidationError
+
 from app.domain.vocab import CUISINE_SYNONYMS
-from app.genie.intent import Intent
-from app.llm.base import ChatTurn, LLMResult
+from app.genie.intent import MAX_QUANTITY, Intent
+from app.llm.base import ChatTurn, LLMError, LLMResult
 
 NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
                 "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "a couple of": 2, "a dozen": 12}
@@ -27,6 +29,21 @@ FILLER = {"a", "an", "the", "some", "something", "me", "i", "i'm", "im", "am", "
           "minutes", "minute", "mins", "min", "under", "below", "within", "budget", "rs", "inr", "rupees", "make",
           "spicier", "milder", "hotter", "so", "not", "cart", "too", "side"}
 MEAL_WORDS = re.compile(r"\b(lunch|dinner|breakfast|food|meal|snack|something to eat)\b")
+# A count of more than MAX_QUANTITY: a number at the start or after an ordering word, followed by a food word
+# ("order 500 dosas", "for 60 people"). Budgets ("under 500"), times ("in 45 minutes"), prices ("500 rupees") and
+# restaurant names ("Urban Darbar 110 thali") are not counts.
+TOO_MANY = re.compile(r"(?:^|\b(?:order|get|want|need|send|deliver|book|buy|bring|me|for|make it|add|bhejo)\s+)"
+                      r"(\d{2,6})\s+(?!minutes?\b|mins?\b|min\b|rs\b|rupees?\b|inr\b|bucks\b|km\b|stars?\b|worth\b|"
+                      r"ke\b|ka\b|ki\b|tak\b|se\b|mein\b)[a-z]")  # Hinglish: "250 ke andar" = within 250
+
+
+def quantity_over_limit(text: str) -> int | None:
+    """Deterministic: the first count above MAX_QUANTITY the user asked for, or None."""
+    for m in TOO_MANY.finditer(text.lower()):
+        n = int(m.group(1))
+        if n > MAX_QUANTITY:
+            return n
+    return None
 
 
 def _num(token: str) -> int | None:
@@ -224,5 +241,8 @@ class FakeLLM:
         if self.delay_ms:
             await asyncio.sleep(self.delay_ms / 1000)
         last_user = next((t.text for t in reversed(turns) if t.role == "user"), "")
-        intent = extract(last_user)
+        try:
+            intent = extract(last_user)
+        except ValidationError as exc:  # e.g. "order 500 dosas": out of the Intent bounds -> a handled error
+            raise LLMError("rule-based extractor produced an out-of-bounds intent", "invalid_output") from exc
         return LLMResult(intent, self.provider, self.model, 0, 0, (time.perf_counter() - start) * 1000)

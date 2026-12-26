@@ -53,7 +53,7 @@ python -c "import secrets;print(secrets.token_urlsafe(32))"
 
 ## Groq free tier
 
-Limits are per model and per account; check them in the Groq console. The adapter turns off SDK retries and never retries a 429. After a 429 it pauses Groq for the `retry-after` period (60 s if none is given); after an auth or unknown-model error it pauses for 10 minutes. While Groq is paused, Genie uses the rule-based extractor and the web app says so. The MCP tools never call the model, so external MCP clients are unaffected by Groq outages or quota limits.
+Limits are per model and per account; check them in the Groq console. On 26 Dec 2026 the response headers for `openai/gpt-oss-20b` on our free account reported **100 requests per day** and **8,000 tokens per minute**. One Genie turn uses about 900 tokens, so a judge's chat session costs one request per message that needs understanding: approvals ("yes") and quantities over 50 are handled without the model. Run the full live eval (about 41 requests) before the judging window, not during it. The adapter turns off SDK retries and never retries a 429. After a 429 it pauses Groq for the `retry-after` period (60 s if none is given); after an auth or unknown-model error it pauses for 10 minutes. While Groq is paused, Genie uses the rule-based extractor and the web app says so. The MCP tools never call the model, so external MCP clients are unaffected by Groq outages or quota limits.
 
 ## Docker Compose (local)
 

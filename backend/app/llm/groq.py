@@ -35,14 +35,29 @@ BREAKER_SECONDS = {"rate_limited": 60.0, "auth": 600.0, "invalid_model": 600.0}
 _UNSUPPORTED = {"default", "title", "maxLength", "minLength", "maximum", "minimum", "maxItems", "minItems"}
 
 
+def _nullable(prop: dict[str, Any]) -> dict[str, Any]:
+    """Allow null for a property. The model sometimes writes null for an empty list or an unset flag; Groq rejects
+    that server-side unless the schema allows it. Nulls are dropped before validation, so the field's default
+    applies (measured: 7 of 40 live eval turns failed on `"allergens": null` before this)."""
+    if prop.get("type") == "null" or any(o.get("type") == "null" for o in prop.get("anyOf", [])):
+        return prop
+    desc = prop.pop("description", None)
+    out: dict[str, Any] = {"anyOf": prop["anyOf"] + [{"type": "null"}]} if "anyOf" in prop else \
+        {"anyOf": [prop, {"type": "null"}]}
+    if desc:
+        out["description"] = desc
+    return out
+
+
 def strict_schema() -> dict[str, Any]:
-    """Intent schema in the form strict mode accepts: every property required, no extra properties, optional
-    fields nullable, defaults and numeric/length bounds removed (Pydantic still enforces them afterwards)."""
+    """Intent schema in the form strict mode accepts: every property required (and nullable), no extra
+    properties, defaults and numeric/length bounds removed (Pydantic still enforces them afterwards)."""
 
     def clean(node: Any) -> Any:
         if isinstance(node, dict):
             out = {k: clean(v) for k, v in node.items() if k not in _UNSUPPORTED}
             if out.get("type") == "object" and "properties" in out:
+                out["properties"] = {k: _nullable(v) for k, v in out["properties"].items()}
                 out["required"] = list(out["properties"])
                 out["additionalProperties"] = False
             return out
@@ -51,6 +66,29 @@ def strict_schema() -> dict[str, Any]:
         return node
 
     return clean(copy.deepcopy(Intent.model_json_schema()))
+
+
+def parse_intent(content: str | None) -> Intent:
+    """Validate the model's JSON against the full Intent model. Null values mean 'not set' and take the default."""
+    if not content:
+        raise LLMError("Groq returned no content", "invalid_output")
+    try:
+        data = json.loads(content)
+        if isinstance(data, dict):
+            data = {k: v for k, v in data.items() if v is not None}
+        return Intent.model_validate(data)
+    except (ValueError, ValidationError) as exc:  # json.JSONDecodeError is a ValueError
+        raise LLMError("Groq output did not match the intent schema", "invalid_output") from exc
+
+
+def _failed_generation(exc: BaseException) -> str | None:
+    """Groq returns the rejected JSON in the error body ('failed_generation'); it is re-validated locally."""
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        err = body.get("error", body)
+        if isinstance(err, dict) and isinstance(err.get("failed_generation"), str):
+            return err["failed_generation"]
+    return None
 
 
 class CircuitBreaker:
@@ -154,6 +192,10 @@ class GroqClient:
                 break
             except Exception as exc:  # classified below; message text is never logged (may echo the prompt)
                 kind = classify(exc)
+                if kind == "invalid_output" and (salvaged := _failed_generation(exc)) is not None:
+                    # No second request: the rejected JSON is checked against the full Intent model here.
+                    intent = parse_intent(salvaged)
+                    return LLMResult(intent, self.provider, self.model, 0, 0, (time.perf_counter() - start) * 1000)
                 if kind == "schema_unsupported" and self._strict:
                     log.warning("Groq rejected strict JSON Schema for %s; using JSON-object mode", self.model)
                     self._strict = False
@@ -167,12 +209,7 @@ class GroqClient:
         latency = (time.perf_counter() - start) * 1000
         choices = getattr(response, "choices", None) or []
         content = getattr(getattr(choices[0], "message", None), "content", None) if choices else None
-        if not content:
-            raise LLMError("Groq returned no content", "invalid_output")
-        try:
-            intent = Intent.model_validate_json(content)
-        except ValidationError as exc:
-            raise LLMError("Groq output did not match the intent schema", "invalid_output") from exc
+        intent = parse_intent(content)
         usage = getattr(response, "usage", None)
         return LLMResult(intent, self.provider, getattr(response, "model", None) or self.model,
                          int(getattr(usage, "prompt_tokens", 0) or 0),

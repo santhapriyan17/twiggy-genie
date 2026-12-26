@@ -20,7 +20,7 @@
 - It never receives bearer tokens, confirmation IDs, profile data, full delivery addresses or catalogue text. The sanitiser also replaces address fragments and PIN codes that users type.
 - It never accesses the database and never executes MCP tools. MCP tools never call it, so direct MCP clients do not depend on Groq being available.
 
-**Evaluation honesty:** FakeLLM results (`eval/results/latest-fake.md`) and live Groq results (`eval/results/latest-groq.md`, produced only when the team runs the eval with a real key) are separate reports. No accuracy figure is claimed for Groq without such a run. Free-tier quota is limited and depends on the account, so fallback turns are counted and reported.
+**Evaluation honesty:** FakeLLM results (`eval/results/latest-fake.md`) and live Groq results (`eval/results/latest-groq.md`, a real run on 26 Dec 2026) are separate reports. Free-tier quota is limited (100 requests per day on our account), so fallback turns are counted and reported. The full live run happened before the fixes it prompted. Those fixes were re-verified live on the affected intents, and EVALUATION.md says exactly which numbers come from which run.
 
 ## In building the project
 
@@ -30,7 +30,7 @@ The team used Claude (Anthropic) through Claude Code as an AI pair-engineer, und
 - wrote the code, tests, evaluation harness and documentation
 - ran the tests and the evaluation
 
-In the final rounds Claude worked in the team's Windows checkout. It added the session lease, the independent oracle, the dataset re-audit, the agent and UI fixes, the Windows scripts, the Groq adapter with its circuit breaker, Railway URL handling and the demo logins. It verified each change against a local PostgreSQL.
+In the final rounds Claude worked in the team's Windows checkout. It added the session lease, the independent oracle, the dataset re-audit, the agent and UI fixes, the Windows scripts, the Groq adapter with its circuit breaker, Railway URL handling and the demo logins. It verified each change against a local PostgreSQL. With the team's Groq key it ran the live eval and a 14-scenario adversarial set. It diagnosed each failure from the raw model output (null values, inconsistent action labels, a crash on "order 500 dosas"), fixed them in deterministic code with tests, and re-ran the affected cases live.
 
 The team set the requirements and the provider choice (Groq, `openai/gpt-oss-20b`), and reviewed the work.
 

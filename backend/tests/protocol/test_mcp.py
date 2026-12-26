@@ -61,6 +61,18 @@ async def test_full_flow_and_schema_conformance(server, token, mode):
         await checked("search_restaurants", {"spice": "nuclear"}, expect_ok=False)
 
 
+async def test_misspelled_query_is_corrected_and_reported(server, token_factory):
+    tok = token_factory(city="Hyderabad", diet="nonveg")
+    async with mcp_client(server, tok) as c:
+        ok, exact = await call(c, "search_restaurants", {"query": "biryani"})
+        ok2, typo = await call(c, "search_restaurants", {"query": "biriyani"})
+        ok3, none = await call(c, "search_restaurants", {"query": "sushi"})
+    assert ok and ok2 and ok3
+    assert [r["restaurant_id"] for r in typo["data"]["results"]] == [r["restaurant_id"] for r in exact["data"]["results"]]
+    assert any(w.startswith("QUERY_SPELLING_CORRECTED: biriyani -> biryani") for w in typo["data"]["warnings"])
+    assert none["data"]["results"] == []  # nothing close: never widened to unrelated dishes
+
+
 async def test_closed_restaurant_via_mcp(server, token_factory):
     tok = token_factory(city="Bengaluru")
     async with mcp_client(server, tok) as c:

@@ -343,6 +343,8 @@ def main() -> int:
     ap.add_argument("--no-supplementary", action="store_true")
     ap.add_argument("--price-in-per-mtok", type=float, default=None)
     ap.add_argument("--price-out-per-mtok", type=float, default=None)
+    ap.add_argument("--pause-seconds", type=float, default=0.0,
+                    help="sleep between intents, to stay under a provider's tokens-per-minute limit")
     args = ap.parse_args()
     dataset = Path(args.dataset_dir)
     intents = json.loads((dataset / "intents.json").read_text(encoding="utf-8"))
@@ -352,7 +354,9 @@ def main() -> int:
     extra = [] if args.no_supplementary or args.ids else SUPPLEMENTARY
     oracle = Oracle(dataset, Path(__file__).with_name("relevance_rules.json"))
     results, supplementary = [], []
-    for intent in intents + extra:
+    for n, intent in enumerate(intents + extra):
+        if n and args.pause_seconds > 0:
+            time.sleep(args.pause_seconds)
         r = run_intent(args.base_url, oracle, intent)
         (results if isinstance(r["id"], int) else supplementary).append(r)
         print(f"{r['id']:>3} {'PASS' if r['expectations_met'] else 'FAIL'} {r['outcome']:<22} "
