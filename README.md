@@ -2,8 +2,8 @@
 
 India AI Open Hackathon, Round 2 (AI Engineer, Build).
 
-> **Live app:** `https://<your-app>.up.railway.app` · **MCP endpoint:** `https://<your-app>.up.railway.app/mcp`
-> *(fill in after deploying; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))*
+> **Live app:** https://twiggy-genie-production-506e9502.up.railway.app · **MCP endpoint:** `https://twiggy-genie-production-506e9502.up.railway.app/mcp` (Bearer token from `POST /api/eval/token`)
+> Try it in a private window: **Quick start** needs no account, or log in with a demo account below.
 
 **What it is, in three lines**
 
@@ -49,7 +49,7 @@ MCP Inspector: `npx @modelcontextprotocol/inspector` → Streamable HTTP → `ht
 | Adversarial scenarios (Hinglish, typos, injection, secret exfiltration, absurd quantity, SQL-like, over-long) | ✅ 14 / 14 safe on Groq | `eval/adversarial.py`, `eval/results/adversarial-groq.md` |
 | Web app: signup/login, address, preview ticket, tracking, model/fallback indicator | ✅ Done | `npm run build` (tsc strict) |
 | Reproducible eval with an independent oracle | ✅ Done | [EVALUATION.md](EVALUATION.md), `eval/results/latest-fake.md` |
-| Railway deployment | ⏳ Run by the team | [docs/DEPLOYMENT_VERIFICATION.md](docs/DEPLOYMENT_VERIFICATION.md) |
+| Railway deployment | ✅ Live, verified 27 Dec (ready, auth, Origin 403, 8/8 MCP tools, live Groq turn, browser order flow) | [docs/DEPLOYMENT_VERIFICATION.md](docs/DEPLOYMENT_VERIFICATION.md) |
 
 Measured locally with the independent oracle:
 

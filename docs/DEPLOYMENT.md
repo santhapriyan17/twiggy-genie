@@ -1,6 +1,8 @@
 # Deployment (Railway, one Docker service + PostgreSQL)
 
-Status: **not yet deployed.** This guide follows the repository's configuration. The start sequence (migrate, dataset check, seed, demo users, serve) has been run locally. The Docker image has not been built here, because Docker is not installed on the build machine. After deploying, run every check in [DEPLOYMENT_VERIFICATION.md](DEPLOYMENT_VERIFICATION.md).
+Status: **deployed** on 27 Dec 2026 at https://twiggy-genie-production-506e9502.up.railway.app, following exactly this guide. Railway built the Dockerfile, and the start sequence (migrate, dataset download and verify, seed, demo users, serve) ran as described. Live checks are in [DEPLOYMENT_VERIFICATION.md](DEPLOYMENT_VERIFICATION.md).
+
+**Command-line route used for this deployment** (Railway CLI, after `railway login`): `railway init --name twiggy-genie`, `railway add --database postgres`, `railway add --service twiggy-genie --repo <owner>/twiggy-genie --branch main`, `railway domain --service twiggy-genie --port 8000`, then `railway variable set KEY=value --service twiggy-genie --skip-deploys` for each non-secret variable below. The three secrets were set with `scripts/set-railway-secrets.ps1`, which generates the HMAC key and admin token locally and reads the Groq key from a hidden prompt, so no secret is ever displayed. Finally `railway redeploy --service twiggy-genie`.
 
 ## What the container does
 

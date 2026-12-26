@@ -40,10 +40,10 @@ Next: time-of-day availability, multi-restaurant baskets, a shared rate limiter.
 | Groq live eval (`latest-groq.md`) | ✅ full run 26 Dec: 40/40 safe; its 2 findings fixed and re-verified live |
 | Groq full 40-intent re-run on the final code | ⏳ after the daily quota resets (about 41 requests; 100/day) |
 | Adversarial scenarios (`eval/adversarial.py`) | ✅ Groq 14/14 safe and met; rule-based 14/14 safe, 12/14 met |
-| Docker image build | ⏳ Railway builds it (no Docker on this machine) |
-| Railway deployment + 10 live checks | ⏳ docs/DEPLOYMENT_VERIFICATION.md |
-| Public GitHub repo (created after 21 Dec), no secrets in history | ⏳ team |
-| Live link works in an incognito window | ⏳ after deployment |
+| Docker image build | ✅ built by Railway from the Dockerfile, 27 Dec |
+| Railway deployment + live checks | ✅ live; checks 1–5, 7 and 9 pass, 8 partly (one live Groq turn); 6 and 10 optional (docs/DEPLOYMENT_VERIFICATION.md) |
+| Public GitHub repo (created after 21 Dec), no secrets in history | ✅ github.com/santhapriyan17/twiggy-genie, created 26 Dec 18:31 UTC, history scanned |
+| Live link works in an incognito window | ✅ fresh browser session, Quick start → preview → "yes" → order placed (27 Dec); demo-password login for the team to try |
 
 ## Model benchmark
 

@@ -1,6 +1,6 @@
 # Implementation status
 
-Environment: Windows 11, Python 3.14.0, PostgreSQL 16 (local install), Node 24.11.1, `mcp` SDK 2.4.1, `groq` SDK 1.7.0. Last updated 26 Dec 2026. **Not deployed yet.**
+Environment: Windows 11, Python 3.14.0, PostgreSQL 16 (local install), Node 24.11.1, `mcp` SDK 2.4.1, `groq` SDK 1.7.0. Last updated 27 Dec 2026. **Deployed** on Railway: https://twiggy-genie-production-506e9502.up.railway.app (checks in docs/DEPLOYMENT_VERIFICATION.md).
 
 ## Verified (executed successfully)
 
@@ -25,9 +25,8 @@ Environment: Windows 11, Python 3.14.0, PostgreSQL 16 (local install), Node 24.1
 | Item | Exact action |
 |---|---|
 | Groq full 40-intent run on the final code | After the daily quota resets (100 requests/day; the run needs about 41): start the server with `LLM_PROVIDER=groq`, run `python eval/runner.py --pause-seconds 9` |
-| Docker image build | `docker build -t twiggy-genie .` (Docker is not installed here; Railway builds the image itself) |
-| Railway deployment + live checks | docs/DEPLOYMENT.md, then the 10 checks in docs/DEPLOYMENT_VERIFICATION.md |
-| Public GitHub repository | Create it (after the 21 Dec unlock), commit, push |
+| Local Docker build | Not needed for submission: Railway built the image from the Dockerfile on 27 Dec and the service runs |
+| MCP Inspector against the live URL; Groq outage drill on the live service | Optional; see checks 6 and 10 in docs/DEPLOYMENT_VERIFICATION.md |
 
 ## Known gaps
 

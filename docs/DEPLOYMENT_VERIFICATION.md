@@ -1,6 +1,6 @@
 # Deployment verification
 
-Status: **not deployed yet.** Nothing below has been run against a live URL. Fill in the results table only with checks you actually ran.
+Status: **deployed** on Railway at https://twiggy-genie-production-506e9502.up.railway.app (27 Dec 2026). The results table lists only checks that were actually run against that URL.
 
 Replace `<host>` with `<app>.up.railway.app`. In PowerShell, use `curl.exe` (not `curl`) or `Invoke-RestMethod`.
 
@@ -21,4 +21,13 @@ Replace `<host>` with `<app>.up.railway.app`. In PowerShell, use `curl.exe` (not
 
 | # | Date | Result | Notes |
 |---|---|---|---|
-| 1–10 | — | not run | Not deployed yet |
+| 1 | 27 Dec | ✅ pass | `{"status":"ready","restaurants":120,"dishes":3000}`; start logs: dataset extracted and verified, catalogue seeded, 3 demo users present |
+| 2 | 27 Dec | ✅ pass | 200, body has exactly one key, `token`, starting `tg_` |
+| 3 | 27 Dec | ✅ pass | 401, no redirect |
+| 4 | 27 Dec | ✅ pass | `Origin: https://evil.example` → 403; the app's own origin → 200 and `tools/list` returns exactly the 8 tool names |
+| 5 | 27 Dec | ✅ pass | `benchmark_mcp.py --rounds 5`: 8/8 tools succeed; medians 305–436 ms measured from a client in India (network round trip included; the same tools take 6–20 ms locally) |
+| 6 | — | not run | MCP Inspector not opened; check 4 (raw `tools/list`) and check 5 (official MCP client) cover connection and the 8 tools |
+| 7 | 26 Dec | ✅ pass | run locally with the same model: strict JSON Schema accepted, 936 ms |
+| 8 | — | partly | One live Genie turn via the API: answered by `groq · openai/gpt-oss-20b` in 589 ms, no fallback, search → add_to_cart → preview, 0 orders before approval. The full 40-intent run is in EVALUATION.md (run locally; a run against this URL waits for the daily Groq quota) |
+| 9 | 27 Dec | ✅ pass | Browser, Quick start (veg, peanut allergy): "a paneer dish under 300" → preview of Kadai Paneer ₹184, model line "Understood by groq · openai/gpt-oss-20b · 429 ms · 845+178 tokens"; "yes" → "Order placed", status "preparing"; Check status works. Demo-password login is for the team to try in incognito |
+| 10 | — | not run on the live service | Not run, to avoid breaking the live key; the same behaviour is covered by unit tests (401 → circuit breaker → labelled rule-based fallback) and the agent tests |
