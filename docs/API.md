@@ -43,7 +43,8 @@ Interactive schema: `GET /docs` (FastAPI OpenAPI UI) on a running server.
 | POST | `/orders` | `{confirmation_id}`. Returns `status: PLACED` with `order_id`, or `status: RECONFIRMATION_REQUIRED` with `reconfirmation_id` (`rc_…`, valid 5 minutes) when the subtotal is above ₹2000. Replays are idempotent (`idempotent_replay: true`) |
 | GET | `/orders` | The user's orders |
 | GET | `/orders/{id}` | Status, timeline, items, delivery snapshot, `cancellable` |
-| POST | `/orders/{id}/cancel` | `{reason?}`. Allowed until preparation starts; idempotent |
+| GET | `/orders/{id}/events` | Live tracking (Server-Sent Events). `status` events (`{order_id, status, at}`) now and on every change, `ping` every 15 s while idle, `end` at DELIVERED or CANCELLED (or after 30 min). 404 for another user's order |
+| POST | `/orders/{id}/cancel` | `{reason?}`. Allowed until preparation starts (at least `CANCEL_WINDOW_SECONDS`, default 120 s, after placement); idempotent |
 
 ## Genie
 
@@ -51,6 +52,7 @@ Interactive schema: `GET /docs` (FastAPI OpenAPI UI) on a running server.
 |---|---|---|
 | POST | `/genie/sessions` | → `{session_id, version, state, history, constraints}` |
 | GET | `/genie/sessions/{id}` | Same shape |
+| GET | `/genie/usual` | `{usual: null}` or `{usual: {restaurant_name, times_ordered, items: [{name, quantity}], last_total_inr}}`: the restaurant ordered from most often (non-cancelled orders) and the latest order there. No ids |
 | POST | `/genie/sessions/{id}/messages` | `{text, session_version}` → `text/event-stream`. Events: `trace` (tool, ok, error_code, latency_ms), `cart`, `preview` (without the confirmation ID), `order`, `approval`, `usage`, `message_delta`, `message` (`kind`: text/preview/placed), `done` (`session_version`, `state`), `error` (`SESSION_CONFLICT`: stale `session_version`; `SESSION_BUSY`: another turn on this session is running; `AGENT_TIMEOUT`: the turn exceeded `GENIE_TURN_TIMEOUT_SECONDS`). Tool traces redact `confirmation_id` |
 
 ## Admin (header `X-Admin-Token`)

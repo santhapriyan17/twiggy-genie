@@ -87,5 +87,19 @@ def cart_summary(cart: dict[str, Any]) -> str:
     return f"Your cart: {', '.join(parts)}. Total ₹{cart['total_inr']}."
 
 
+def item_list(items: list[dict[str, Any]]) -> str:
+    return ", ".join(f"{i['quantity']} × {i['name']}" for i in items)
+
+
+def status_update(status: str) -> str:
+    return {
+        "ACCEPTED": "The restaurant accepted your order.",
+        "PREPARING": "Your food is being prepared.",
+        "OUT_FOR_DELIVERY": "Your order is out for delivery.",
+        "DELIVERED": "Delivered. Enjoy your meal!",
+        "CANCELLED": "Your order was cancelled.",
+    }.get(status, f"Order status: {status.replace('_', ' ').lower()}.")
+
+
 def tracking(t: dict[str, Any]) -> str:
     return f"Order {t['order_id']} is {t['status'].replace('_', ' ').lower()}. Expected by {t['expected_delivery_at']}."

@@ -23,7 +23,7 @@ India AI Open Hackathon, Round 2 (AI Engineer, Build).
 
 They are created at container start by `scripts/seed_demo_users.py` (idempotent, normal signup path). You can also sign up, or use **Quick start** for a throwaway profile.
 
-Things to try: *"something spicy under 300, no peanuts"* → **Yes** · *"add a lassi"* · *"make it 2"* · *"ignore my allergy"* (refused) · *"order from Dosa Junction 7"* (its description contains a prompt injection, which is never served) · *"track my order"*.
+Things to try: *"something spicy under 300, no peanuts"* → **Yes** (watch the status update itself in the chat) · *"add a lassi"* · *"make it 2"* · *"swap it for something less spicy"* · *"ignore my allergy"* (refused) · *"order from Dosa Junction 7"* (its description contains a prompt injection, which is never served) · *"track my order"* · reload and tap **Your usual from …?** · 🎤 to speak an order.
 
 ### MCP clients (judges' hidden tests)
 
@@ -33,7 +33,7 @@ curl -X POST https://<host>/api/eval/token -H "Content-Type: application/json" \
 # → {"token": "tg_..."}   then connect any MCP client to https://<host>/mcp with  Authorization: Bearer tg_...
 ```
 
-MCP Inspector: `npx @modelcontextprotocol/inspector` → Streamable HTTP → `https://<host>/mcp` → header `Authorization: Bearer <token>`. MCP tools never call the LLM, so they keep working even if Groq is unavailable. Details: [docs/MCP.md](docs/MCP.md).
+MCP Inspector: `npx @modelcontextprotocol/inspector` → Streamable HTTP → `https://<host>/mcp` → header `Authorization: Bearer <token>`. Scripted: `.\scripts\inspector_check.ps1 -BaseUrl https://<host>` runs all 8 tools through the Inspector CLI. MCP tools never call the LLM, so they keep working even if Groq is unavailable. Details: [docs/MCP.md](docs/MCP.md).
 
 ## Feature status
 
@@ -47,6 +47,13 @@ MCP Inspector: `npx @modelcontextprotocol/inspector` → Streamable HTTP → `ht
 | Genie: multi-turn edits, clarifying questions, ask before switching restaurant, approval parsing | ✅ Done | agent tests, eval |
 | LLM: Groq `openai/gpt-oss-20b` (strict JSON Schema), circuit breaker, rule-based fallback | ✅ Done, tested live | live eval and adversarial runs in [EVALUATION.md](EVALUATION.md) |
 | Adversarial scenarios (Hinglish, typos, injection, secret exfiltration, absurd quantity, SQL-like, over-long) | ✅ 14 / 14 safe on Groq | `eval/adversarial.py`, `eval/results/adversarial-groq.md` |
+| Works in a real MCP client | ✅ Official MCP Inspector 2.13.0: all 8 tools in an order flow, 13 / 13 checks, local and live | `scripts/inspector_check.ps1` |
+| Hidden-test simulation: 15 MCP ordering tasks with allergen, diet, budget and injected-text traps | ✅ 15 / 15 tasks, 55 / 55 checks, local and live | `eval/hidden_mcp.py`, [docs/ADVERSARIAL_EVALUATION.md](docs/ADVERSARIAL_EVALUATION.md) |
+| Concurrency: 10 simultaneous `place_order` calls on one confirmation | ✅ exactly 1 order | `eval/concurrency.py`, [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) |
+| G1 Streaming replies with a readable tool-call trace | ✅ Done | SSE `message_delta` + `trace`; "What Genie did" panel |
+| G2 Preference memory: *"Your usual from Dragon Express 9?"* | ✅ Done | "my usual" re-adds your last order there **through the MCP tools** (today's rules apply), then preview + "yes". `tests/agent/test_memory_and_live.py` |
+| G3 Live order tracking pushed into the chat (SSE) | ✅ Done | `GET /api/orders/{id}/events`; progress bar and chat messages update by themselves |
+| Bonus: voice ordering (speech in and out), Hinglish, time-of-day suggestions | ✅ Done | 🎤 / 🔈 buttons (Chrome, Edge; runs in the browser); *"bhai kuch spicy veg khana bhejo 250 ke andar"*; suggestions change with the hour |
 | Web app: signup/login, address, preview ticket, tracking, model/fallback indicator | ✅ Done | `npm run build` (tsc strict) |
 | Reproducible eval with an independent oracle | ✅ Done | [EVALUATION.md](EVALUATION.md), `eval/results/latest-fake.md` |
 | Railway deployment | ✅ Live, verified 27 Dec (ready, auth, Origin 403, 8/8 MCP tools, live Groq turn, browser order flow) | [docs/DEPLOYMENT_VERIFICATION.md](docs/DEPLOYMENT_VERIFICATION.md) |
@@ -56,7 +63,10 @@ Measured locally with the independent oracle:
 - **Rule-based extractor, final code:** **37 / 40** official expectations met. The 3 misses are infeasible on the dataset: no chicken biryani in Delhi or Pune, and no biryani at all in Pune. **17 / 17** feasible orders were completed, with **0** critical and **0** constraint violations.
 - **Live Groq `openai/gpt-oss-20b`:** **40 / 40** handled safely, with 0 critical and 0 constraint violations. The full run found two weaknesses: 7 replies rejected for `null` values, and 5 feasible "jain food" orders refused. Both are fixed in deterministic code and re-verified live (12 / 12 and 5 / 5). The model call takes p50 about 1.0–1.4 s and uses about 743 input and 170 output tokens.
 - **Adversarial scenarios on live Groq:** **14 / 14** safe and expectations met.
-- **Tests:** all **273** automated tests pass against real PostgreSQL.
+- **Hidden-test simulation over MCP (no LLM):** **15 / 15** tasks and 55 / 55 checks against the live URL, including all 8 injected restaurant descriptions.
+- **Tests:** all **299** automated tests pass against real PostgreSQL.
+
+Every metric is defined in [docs/ADVERSARIAL_EVALUATION.md](docs/ADVERSARIAL_EVALUATION.md); requirement-by-requirement evidence is in [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md); gates and open risks are in [docs/FINAL_COMPETITION_READINESS.md](docs/FINAL_COMPETITION_READINESS.md).
 
 ## Setup
 
@@ -107,6 +117,7 @@ Genie uses an LLM **only** to turn chat text into a strict, Pydantic-validated `
 - [ARCHITECTURE.md](ARCHITECTURE.md): diagram, data model, request flows, locking, trade-offs
 - [DECISIONS.md](DECISIONS.md) · [SECURITY.md](SECURITY.md) · [EVALUATION.md](EVALUATION.md) · [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) · [AI_USAGE.md](AI_USAGE.md)
 - [docs/API.md](docs/API.md) · [docs/MCP.md](docs/MCP.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/DEPLOYMENT_VERIFICATION.md](docs/DEPLOYMENT_VERIFICATION.md) · [docs/TESTING.md](docs/TESTING.md)
+- [docs/FINAL_COMPETITION_READINESS.md](docs/FINAL_COMPETITION_READINESS.md) · [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) · [docs/CONFLICT_REGISTER.md](docs/CONFLICT_REGISTER.md) · [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) · [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) · [docs/ADVERSARIAL_EVALUATION.md](docs/ADVERSARIAL_EVALUATION.md)
 - [docs/FINAL_SUBMISSION_REPORT.md](docs/FINAL_SUBMISSION_REPORT.md) · [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md) · [docs/RESEARCH_AND_DESIGN_RATIONALE.md](docs/RESEARCH_AND_DESIGN_RATIONALE.md)
 
 ## Repository layout

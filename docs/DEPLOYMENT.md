@@ -69,3 +69,11 @@ If the container cannot reach the dataset URL, mount the extracted files at `/sr
 ## Rotating the confirmation key
 
 Add a new key and switch the active id: `CONFIRMATION_HMAC_KEYS=v1:<old>,v2:<new>` with `CONFIRMATION_HMAC_ACTIVE_KID=v2`. Outstanding `rc_v1_…` IDs stay verifiable until they expire (5 minutes). Then remove `v1`.
+
+## Rollback
+
+Railway keeps every deployment. A new deployment only receives traffic after `/healthz` passes, so a failed build or
+start leaves the previous one serving. To roll back a bad but healthy release: Railway dashboard → service →
+**Deployments** → the previous successful deployment → **Redeploy** (or `git revert <commit>` and push). Migrations are
+additive only (no destructive migration exists), so the previous image runs against the current schema. New settings
+added on 27 Dec (`CANCEL_WINDOW_SECONDS`) have safe defaults and need no variable.

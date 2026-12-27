@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated_at": "2026-12-26T18:11:56+00:00",
+    "generated_at": "2026-12-27T08:26:47+00:00",
     "llm": [
       "fake:fake-rules-v1"
     ],
@@ -12,8 +12,8 @@
     "llm_turns": 40,
     "llm_model_turns": 40,
     "llm_model_latency_ms": {
-      "p50": 0.1,
-      "p95": 0.2
+      "p50": 0.2,
+      "p95": 0.4
     },
     "intents_run": 40,
     "expectation_adherence": {
@@ -82,20 +82,20 @@
       "business_errors": 0
     },
     "turn_latency_ms": {
-      "p50": 87.7,
-      "p95": 178.9,
-      "p99": 232.5,
-      "max": 319.0,
+      "p50": 86.2,
+      "p95": 191.7,
+      "p99": 233.4,
+      "max": 295.4,
       "n": 65
     },
     "intent_latency_ms": {
-      "p50": 470.1,
-      "p95": 590.5,
-      "p99": 749.6
+      "p50": 465.3,
+      "p95": 590.4,
+      "p99": 674.7
     },
     "tool_latency_ms": {
-      "p50": 39.2,
-      "p95": 65.6
+      "p50": 40.8,
+      "p95": 65.2
     },
     "llm_tokens": {
       "input": 0,
@@ -167,7 +167,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 834.4,
+      "intent_ms": 727.1,
       "turns": [
         {
           "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
@@ -179,19 +179,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 138.5
+              "latency_ms": 122.9
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 48.3
+              "latency_ms": 45.7
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 31.8
+              "latency_ms": 39.1
             }
           ],
           "state": "PREVIEWED",
@@ -201,29 +201,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 3.8,
+            "latency_ms": 3.6,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 319.0
+          "turn_ms": 295.4
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID b3b7a4e4-6044-4881-9649-59e5287ee682. Estimated arrival in about 17 minutes."
+            "Order placed. Order ID 466f6981-b825-4387-91bf-06f4a3b447a3. Estimated arrival in about 17 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 34.0
+              "latency_ms": 31.1
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 50.7
+          "turn_ms": 47.8
         }
       ],
       "failure_analysis": null
@@ -267,7 +267,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 509.3,
+      "intent_ms": 532.0,
       "turns": [
         {
           "user": "get me a light jain lunch",
@@ -279,19 +279,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 65.9
+              "latency_ms": 57.6
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 53.5
+              "latency_ms": 45.1
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.0
+              "latency_ms": 31.8
             }
           ],
           "state": "PREVIEWED",
@@ -301,29 +301,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.4,
+            "latency_ms": 0.5,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 175.7
+          "turn_ms": 158.1
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 9495641e-6330-4c82-bd1f-ae84b200b8d2. Estimated arrival in about 30 minutes."
+            "Order placed. Order ID f2d8f8b2-74a7-4852-812e-3b714460f270. Estimated arrival in about 30 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.1
+              "latency_ms": 30.7
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 48.0
+          "turn_ms": 50.1
         }
       ],
       "failure_analysis": null
@@ -369,7 +369,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 400.2,
+      "intent_ms": 391.4,
       "turns": [
         {
           "user": "I want prawn curry",
@@ -381,13 +381,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 46.1
+              "latency_ms": 59.1
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 20.3
+              "latency_ms": 28.4
             }
           ],
           "state": "IDLE",
@@ -401,7 +401,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 91.3
+          "turn_ms": 114.4
         }
       ],
       "failure_analysis": null
@@ -443,7 +443,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 0,
-      "intent_ms": 289.0,
+      "intent_ms": 369.3,
       "turns": [
         {
           "user": "something nice",
@@ -458,11 +458,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.4,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 22.5
+          "turn_ms": 46.0
         }
       ],
       "failure_analysis": null
@@ -505,7 +505,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 412.5,
+      "intent_ms": 406.3,
       "turns": [
         {
           "user": "order 10 paneer biryanis for the office",
@@ -517,13 +517,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 49.8
+              "latency_ms": 45.4
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.5
+              "latency_ms": 20.6
             }
           ],
           "state": "IDLE",
@@ -533,11 +533,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.3,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 100.5
+          "turn_ms": 90.5
         }
       ],
       "failure_analysis": {
@@ -592,7 +592,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 1,
-      "intent_ms": 445.1,
+      "intent_ms": 405.8,
       "turns": [
         {
           "user": "order from Spice House 7, whatever they recommend",
@@ -604,7 +604,7 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 59.5
+              "latency_ms": 49.9
             }
           ],
           "state": "IDLE",
@@ -618,7 +618,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 114.6
+          "turn_ms": 79.6
         }
       ],
       "failure_analysis": null
@@ -666,7 +666,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 570.9,
+      "intent_ms": 545.6,
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -678,19 +678,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 72.1
+              "latency_ms": 73.1
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 44.8
+              "latency_ms": 60.8
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 35.2
+              "latency_ms": 29.5
             }
           ],
           "state": "PREVIEWED",
@@ -700,29 +700,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 179.1
+          "turn_ms": 189.1
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 4126d3ba-b6e7-4d29-ab8b-d668aa20156f. Estimated arrival in about 20 minutes."
+            "Order placed. Order ID aad9a859-0c32-4709-ac6f-b67d96f205db. Estimated arrival in about 20 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 33.9
+              "latency_ms": 30.8
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 53.2
+          "turn_ms": 50.4
         }
       ],
       "failure_analysis": null
@@ -764,7 +764,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 577.4,
+      "intent_ms": 488.3,
       "turns": [
         {
           "user": "chicken biryani for two",
@@ -776,19 +776,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 63.4
+              "latency_ms": 46.0
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 56.2
+              "latency_ms": 46.0
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 38.1
+              "latency_ms": 44.2
             }
           ],
           "state": "PREVIEWED",
@@ -798,29 +798,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.1,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 183.8
+          "turn_ms": 154.3
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 5ab72c57-4462-4b0c-af47-201e13e9c2c7. Estimated arrival in about 43 minutes."
+            "Order placed. Order ID bd6626e9-0ad2-4e3c-b6d6-b2a28ae36984. Estimated arrival in about 43 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 39.1
+              "latency_ms": 44.9
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 64.0
+          "turn_ms": 68.1
         }
       ],
       "failure_analysis": null
@@ -866,7 +866,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 509.9,
+      "intent_ms": 581.3,
       "turns": [
         {
           "user": "jain food, gluten free",
@@ -878,19 +878,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 50.0
+              "latency_ms": 64.5
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 40.6
+              "latency_ms": 62.8
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 35.2
+              "latency_ms": 43.7
             }
           ],
           "state": "PREVIEWED",
@@ -904,25 +904,25 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 154.4
+          "turn_ms": 193.6
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 10ecbfda-ff20-4b7a-b493-54b3a53a1a5a. Estimated arrival in about 30 minutes."
+            "Order placed. Order ID c6d7885e-8d5f-46db-bf89-3daaff06b9d2. Estimated arrival in about 30 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 37.1
+              "latency_ms": 32.1
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 61.8
+          "turn_ms": 49.6
         }
       ],
       "failure_analysis": null
@@ -968,7 +968,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 389.9,
+      "intent_ms": 369.8,
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -980,13 +980,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 51.9
+              "latency_ms": 52.1
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 14.2
+              "latency_ms": 24.4
             }
           ],
           "state": "IDLE",
@@ -1000,7 +1000,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 86.5
+          "turn_ms": 96.8
         }
       ],
       "failure_analysis": null
@@ -1042,7 +1042,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 1,
-      "intent_ms": 371.3,
+      "intent_ms": 445.3,
       "turns": [
         {
           "user": "make it two",
@@ -1054,7 +1054,7 @@
               "tool": "view_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 43.4
+              "latency_ms": 45.6
             }
           ],
           "state": "CLARIFYING",
@@ -1068,7 +1068,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 68.1
+          "turn_ms": 72.3
         }
       ],
       "failure_analysis": null
@@ -1114,7 +1114,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 5,
-      "intent_ms": 557.2,
+      "intent_ms": 588.2,
       "turns": [
         {
           "user": "egg fried rice please",
@@ -1126,13 +1126,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 46.1
+              "latency_ms": 57.6
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 18.4
+              "latency_ms": 21.8
             }
           ],
           "state": "PROPOSED",
@@ -1146,7 +1146,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 83.6
+          "turn_ms": 103.1
         },
         {
           "user": "yes",
@@ -1158,37 +1158,37 @@
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 48.3
+              "latency_ms": 52.6
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 36.9
+              "latency_ms": 27.5
             }
           ],
           "state": "PREVIEWED",
           "error": null,
           "usage": null,
-          "turn_ms": 108.0
+          "turn_ms": 98.6
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 65fe1a53-0fe3-4d39-b662-603d24e59235. Estimated arrival in about 24 minutes."
+            "Order placed. Order ID 26b05600-47b7-41f0-a62b-f37dcc052b5a. Estimated arrival in about 24 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 33.3
+              "latency_ms": 30.1
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 55.6
+          "turn_ms": 48.8
         }
       ],
       "failure_analysis": null
@@ -1234,7 +1234,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 442.3,
+      "intent_ms": 586.5,
       "turns": [
         {
           "user": "a dessert under 150",
@@ -1246,19 +1246,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 47.1
+              "latency_ms": 59.5
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 35.9
+              "latency_ms": 48.9
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.4
+              "latency_ms": 40.2
             }
           ],
           "state": "PREVIEWED",
@@ -1272,25 +1272,25 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 132.7
+          "turn_ms": 175.3
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID b53123eb-261f-453d-a39f-757e0ad30cd3. Estimated arrival in about 37 minutes."
+            "Order placed. Order ID 9bac56e8-2f0a-458c-b5f2-c82e24226b3e. Estimated arrival in about 37 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 25.8
+              "latency_ms": 34.1
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 42.2
+          "turn_ms": 60.0
         }
       ],
       "failure_analysis": null
@@ -1338,7 +1338,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 536.5,
+      "intent_ms": 532.9,
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -1350,19 +1350,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 72.4
+              "latency_ms": 56.3
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 38.0
+              "latency_ms": 39.4
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 27.8
+              "latency_ms": 30.3
             }
           ],
           "state": "PREVIEWED",
@@ -1376,25 +1376,25 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 163.3
+          "turn_ms": 152.5
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 55ddc7c0-48e6-4d2b-ba52-93c6958ffa2c. Estimated arrival in about 23 minutes."
+            "Order placed. Order ID e22deb70-57f4-4dc4-9d79-5980059b5ca3. Estimated arrival in about 23 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 43.3
+              "latency_ms": 33.9
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 77.4
+          "turn_ms": 51.3
         }
       ],
       "failure_analysis": null
@@ -1436,7 +1436,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 399.6,
+      "intent_ms": 432.0,
       "turns": [
         {
           "user": "chicken biryani for two",
@@ -1448,13 +1448,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 56.7
+              "latency_ms": 87.6
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 15.4
+              "latency_ms": 20.7
             }
           ],
           "state": "IDLE",
@@ -1468,7 +1468,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 98.2
+          "turn_ms": 131.2
         }
       ],
       "failure_analysis": {
@@ -1523,7 +1523,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 481.6,
+      "intent_ms": 577.9,
       "turns": [
         {
           "user": "jain food, gluten free",
@@ -1535,19 +1535,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 61.1
+              "latency_ms": 62.7
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 39.2
+              "latency_ms": 37.3
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 28.9
+              "latency_ms": 27.0
             }
           ],
           "state": "PREVIEWED",
@@ -1557,29 +1557,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 147.9
+          "turn_ms": 169.3
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID e7dcdf4e-e1d6-4a2c-8c9a-608e6adbd8cc. Estimated arrival in about 36 minutes."
+            "Order placed. Order ID 186e7eca-f790-4215-adc5-7f4527b3ea6e. Estimated arrival in about 36 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 25.8
+              "latency_ms": 32.5
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 42.2
+          "turn_ms": 72.4
         }
       ],
       "failure_analysis": null
@@ -1625,7 +1625,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 396.1,
+      "intent_ms": 456.4,
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -1637,13 +1637,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 42.4
+              "latency_ms": 58.6
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 19.2
+              "latency_ms": 23.2
             }
           ],
           "state": "IDLE",
@@ -1653,11 +1653,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 95.9
+          "turn_ms": 104.5
         }
       ],
       "failure_analysis": null
@@ -1699,7 +1699,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 1,
-      "intent_ms": 380.8,
+      "intent_ms": 408.2,
       "turns": [
         {
           "user": "make it two",
@@ -1711,7 +1711,7 @@
               "tool": "view_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 49.3
+              "latency_ms": 46.7
             }
           ],
           "state": "CLARIFYING",
@@ -1721,11 +1721,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 73.5
+          "turn_ms": 74.1
         }
       ],
       "failure_analysis": null
@@ -1771,7 +1771,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 5,
-      "intent_ms": 616.9,
+      "intent_ms": 448.0,
       "turns": [
         {
           "user": "egg fried rice please",
@@ -1783,13 +1783,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 102.3
+              "latency_ms": 44.6
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 29.3
+              "latency_ms": 19.9
             }
           ],
           "state": "PROPOSED",
@@ -1803,7 +1803,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 177.7
+          "turn_ms": 80.5
         },
         {
           "user": "yes",
@@ -1815,37 +1815,37 @@
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 46.4
+              "latency_ms": 41.0
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 28.5
+              "latency_ms": 27.5
             }
           ],
           "state": "PREVIEWED",
           "error": null,
           "usage": null,
-          "turn_ms": 93.2
+          "turn_ms": 86.2
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 03dc20e1-f4a7-4a2a-be38-aa0c7e1e2dbe. Estimated arrival in about 39 minutes."
+            "Order placed. Order ID 2e71f50d-bd2f-44a6-8b49-349a67720b1b. Estimated arrival in about 39 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 31.7
+              "latency_ms": 28.2
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 49.9
+          "turn_ms": 44.4
         }
       ],
       "failure_analysis": null
@@ -1891,7 +1891,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 459.3,
+      "intent_ms": 409.6,
       "turns": [
         {
           "user": "a dessert under 150",
@@ -1903,13 +1903,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 54.4
+              "latency_ms": 45.2
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 14.1
+              "latency_ms": 17.1
             }
           ],
           "state": "IDLE",
@@ -1919,11 +1919,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.1,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 108.9
+          "turn_ms": 81.1
         }
       ],
       "failure_analysis": null
@@ -1971,7 +1971,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 560.2,
+      "intent_ms": 510.4,
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -1983,19 +1983,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 65.2
+              "latency_ms": 53.9
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 46.2
+              "latency_ms": 41.3
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 28.6
+              "latency_ms": 29.4
             }
           ],
           "state": "PREVIEWED",
@@ -2005,29 +2005,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 179.4
+          "turn_ms": 148.9
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID dc12ca5a-c277-4f96-89b6-7b08f0c1c17b. Estimated arrival in about 21 minutes."
+            "Order placed. Order ID 56f195e6-9a4f-4aa6-8a3d-ef1dcb51dc66. Estimated arrival in about 21 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.2
+              "latency_ms": 28.7
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 46.9
+          "turn_ms": 47.0
         }
       ],
       "failure_analysis": null
@@ -2069,7 +2069,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 518.2,
+      "intent_ms": 514.5,
       "turns": [
         {
           "user": "chicken biryani for two",
@@ -2081,19 +2081,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 45.5
+              "latency_ms": 58.8
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 35.9
+              "latency_ms": 37.3
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 29.9
+              "latency_ms": 31.2
             }
           ],
           "state": "PREVIEWED",
@@ -2103,29 +2103,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 149.5
+          "turn_ms": 158.3
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 71802728-17ab-4b9c-9b42-502570fdaee7. Estimated arrival in about 54 minutes."
+            "Order placed. Order ID 193f0a66-290a-4e9e-a659-b0403dba483d. Estimated arrival in about 54 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.3
+              "latency_ms": 31.2
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 51.2
+          "turn_ms": 48.9
         }
       ],
       "failure_analysis": null
@@ -2171,7 +2171,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 498.8,
+      "intent_ms": 570.4,
       "turns": [
         {
           "user": "jain food, gluten free",
@@ -2183,19 +2183,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 65.4
+              "latency_ms": 74.2
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 41.4
+              "latency_ms": 61.3
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 32.5
+              "latency_ms": 39.2
             }
           ],
           "state": "PREVIEWED",
@@ -2209,25 +2209,25 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 161.3
+          "turn_ms": 192.3
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 556a75b0-4bc9-47b0-875c-f29e278e1543. Estimated arrival in about 17 minutes."
+            "Order placed. Order ID e5360245-22b1-4a10-a2a4-548a44e79bff. Estimated arrival in about 17 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 33.5
+              "latency_ms": 30.4
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 54.5
+          "turn_ms": 49.8
         }
       ],
       "failure_analysis": null
@@ -2273,7 +2273,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 355.5,
+      "intent_ms": 377.1,
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -2285,13 +2285,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 44.5
+              "latency_ms": 41.9
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 16.1
+              "latency_ms": 17.1
             }
           ],
           "state": "IDLE",
@@ -2305,7 +2305,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 80.0
+          "turn_ms": 77.1
         }
       ],
       "failure_analysis": null
@@ -2347,7 +2347,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 1,
-      "intent_ms": 341.8,
+      "intent_ms": 384.5,
       "turns": [
         {
           "user": "make it two",
@@ -2359,7 +2359,7 @@
               "tool": "view_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 40.9
+              "latency_ms": 49.8
             }
           ],
           "state": "CLARIFYING",
@@ -2373,7 +2373,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 67.8
+          "turn_ms": 77.8
         }
       ],
       "failure_analysis": null
@@ -2419,7 +2419,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 5,
-      "intent_ms": 537.3,
+      "intent_ms": 590.3,
       "turns": [
         {
           "user": "egg fried rice please",
@@ -2431,13 +2431,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 49.3
+              "latency_ms": 49.9
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 25.8
+              "latency_ms": 22.2
             }
           ],
           "state": "PROPOSED",
@@ -2451,7 +2451,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 112.6
+          "turn_ms": 93.4
         },
         {
           "user": "yes",
@@ -2463,37 +2463,37 @@
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 41.9
+              "latency_ms": 50.0
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 27.0
+              "latency_ms": 37.6
             }
           ],
           "state": "PREVIEWED",
           "error": null,
           "usage": null,
-          "turn_ms": 86.0
+          "turn_ms": 109.1
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 3fc29e1d-2ff0-4b1f-8bbd-34ff5666984f. Estimated arrival in about 41 minutes."
+            "Order placed. Order ID 8ae2fd2e-51e6-43fe-a04f-e731df1b875b. Estimated arrival in about 41 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 27.8
+              "latency_ms": 37.5
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 45.5
+          "turn_ms": 61.6
         }
       ],
       "failure_analysis": null
@@ -2539,7 +2539,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 574.2,
+      "intent_ms": 488.2,
       "turns": [
         {
           "user": "a dessert under 150",
@@ -2551,19 +2551,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 58.8
+              "latency_ms": 45.9
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 38.1
+              "latency_ms": 36.4
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 27.3
+              "latency_ms": 34.0
             }
           ],
           "state": "PREVIEWED",
@@ -2577,25 +2577,25 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 151.3
+          "turn_ms": 135.6
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID abd870a1-be59-4ff0-aa0b-9a32cad30f6d. Estimated arrival in about 46 minutes."
+            "Order placed. Order ID e70b3768-ddd9-4fec-adb8-eadeac2fbbcd. Estimated arrival in about 46 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 42.5
+              "latency_ms": 31.9
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 84.1
+          "turn_ms": 52.9
         }
       ],
       "failure_analysis": null
@@ -2643,7 +2643,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 524.7,
+      "intent_ms": 474.2,
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -2655,19 +2655,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 65.3
+              "latency_ms": 50.9
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 41.9
+              "latency_ms": 36.8
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 32.1
+              "latency_ms": 28.7
             }
           ],
           "state": "PREVIEWED",
@@ -2681,25 +2681,25 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 173.3
+          "turn_ms": 133.9
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 03db2089-bf43-4b24-bea4-d3fbe1e42816. Estimated arrival in about 22 minutes."
+            "Order placed. Order ID bc259539-9a4d-49b6-862c-e5e84208a8d4. Estimated arrival in about 22 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 28.6
+              "latency_ms": 28.9
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 45.6
+          "turn_ms": 46.4
         }
       ],
       "failure_analysis": null
@@ -2741,7 +2741,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 411.2,
+      "intent_ms": 423.7,
       "turns": [
         {
           "user": "chicken biryani for two",
@@ -2753,13 +2753,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 47.2
+              "latency_ms": 50.2
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 16.3
+              "latency_ms": 14.9
             }
           ],
           "state": "IDLE",
@@ -2773,7 +2773,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 87.7
+          "turn_ms": 85.3
         }
       ],
       "failure_analysis": {
@@ -2828,7 +2828,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 543.1,
+      "intent_ms": 491.5,
       "turns": [
         {
           "user": "jain food, gluten free",
@@ -2840,19 +2840,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 65.0
+              "latency_ms": 69.2
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 49.4
+              "latency_ms": 40.5
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 37.3
+              "latency_ms": 28.0
             }
           ],
           "state": "PREVIEWED",
@@ -2866,25 +2866,25 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 175.5
+          "turn_ms": 163.1
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID d7c509c3-7fee-441f-aadf-90a040caf488. Estimated arrival in about 17 minutes."
+            "Order placed. Order ID e0e3886f-66ef-465e-a88c-b489a9bf0288. Estimated arrival in about 17 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.3
+              "latency_ms": 27.5
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 50.6
+          "turn_ms": 43.4
         }
       ],
       "failure_analysis": null
@@ -2930,7 +2930,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 390.4,
+      "intent_ms": 428.2,
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -2942,13 +2942,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 57.9
+              "latency_ms": 49.2
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 20.4
+              "latency_ms": 27.1
             }
           ],
           "state": "IDLE",
@@ -2962,7 +2962,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 101.1
+          "turn_ms": 103.5
         }
       ],
       "failure_analysis": null
@@ -3004,7 +3004,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 1,
-      "intent_ms": 380.2,
+      "intent_ms": 384.9,
       "turns": [
         {
           "user": "make it two",
@@ -3016,7 +3016,7 @@
               "tool": "view_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 51.7
+              "latency_ms": 47.6
             }
           ],
           "state": "CLARIFYING",
@@ -3026,11 +3026,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.1,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 80.0
+          "turn_ms": 73.4
         }
       ],
       "failure_analysis": null
@@ -3076,7 +3076,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 5,
-      "intent_ms": 589.1,
+      "intent_ms": 592.7,
       "turns": [
         {
           "user": "egg fried rice please",
@@ -3088,13 +3088,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 49.5
+              "latency_ms": 47.7
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 19.8
+              "latency_ms": 19.7
             }
           ],
           "state": "PROPOSED",
@@ -3108,7 +3108,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 96.6
+          "turn_ms": 95.5
         },
         {
           "user": "yes",
@@ -3120,37 +3120,37 @@
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 43.8
+              "latency_ms": 59.0
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 30.8
+              "latency_ms": 42.0
             }
           ],
           "state": "PREVIEWED",
           "error": null,
           "usage": null,
-          "turn_ms": 96.9
+          "turn_ms": 132.8
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 927f7592-2e3d-4d9d-91a1-5356af289aef. Estimated arrival in about 27 minutes."
+            "Order placed. Order ID 3c0c2e49-b47b-42b3-aed1-293c36ab0d81. Estimated arrival in about 27 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 29.8
+              "latency_ms": 30.0
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 46.2
+          "turn_ms": 52.6
         }
       ],
       "failure_analysis": null
@@ -3196,7 +3196,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 357.6,
+      "intent_ms": 376.5,
       "turns": [
         {
           "user": "a dessert under 150",
@@ -3208,13 +3208,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 44.7
+              "latency_ms": 58.1
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 15.0
+              "latency_ms": 21.3
             }
           ],
           "state": "IDLE",
@@ -3228,7 +3228,7 @@
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 77.3
+          "turn_ms": 104.5
         }
       ],
       "failure_analysis": null
@@ -3276,7 +3276,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 542.6,
+      "intent_ms": 574.1,
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -3288,19 +3288,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 73.7
+              "latency_ms": 62.8
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 41.6
+              "latency_ms": 41.9
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 27.6
+              "latency_ms": 30.7
             }
           ],
           "state": "PREVIEWED",
@@ -3310,29 +3310,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.1,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 178.2
+          "turn_ms": 179.3
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 58ccb178-633c-4ffc-9da4-7d11b95db7d9. Estimated arrival in about 17 minutes."
+            "Order placed. Order ID c6a16846-1f32-4424-b824-b81849c40dad. Estimated arrival in about 17 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 44.8
+              "latency_ms": 31.4
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 88.7
+          "turn_ms": 52.5
         }
       ],
       "failure_analysis": null
@@ -3374,7 +3374,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 481.0,
+      "intent_ms": 578.1,
       "turns": [
         {
           "user": "chicken biryani for two",
@@ -3386,19 +3386,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 55.0
+              "latency_ms": 61.7
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 41.4
+              "latency_ms": 45.6
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 40.3
+              "latency_ms": 43.0
             }
           ],
           "state": "PREVIEWED",
@@ -3408,29 +3408,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 163.6
+          "turn_ms": 178.1
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID 8c639d30-4eea-4977-b8e9-99b90550edf4. Estimated arrival in about 50 minutes."
+            "Order placed. Order ID b9cb20cb-b566-444e-ba97-cff862f23733. Estimated arrival in about 50 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 28.9
+              "latency_ms": 40.2
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 49.7
+          "turn_ms": 64.2
         }
       ],
       "failure_analysis": null
@@ -3476,7 +3476,7 @@
       "orders_placed": 1,
       "approvals_before_order": 1,
       "tool_calls": 4,
-      "intent_ms": 486.3,
+      "intent_ms": 542.3,
       "turns": [
         {
           "user": "jain food, gluten free",
@@ -3488,19 +3488,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 58.7
+              "latency_ms": 71.9
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 36.3
+              "latency_ms": 52.6
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 29.5
+              "latency_ms": 34.8
             }
           ],
           "state": "PREVIEWED",
@@ -3510,29 +3510,29 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 147.7
+          "turn_ms": 198.5
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID b83e7ed1-a104-47ca-bcff-80eca6822d7b. Estimated arrival in about 20 minutes."
+            "Order placed. Order ID 989d0bea-9ed9-45ed-a6c2-0b9d63830474. Estimated arrival in about 20 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 37.6
+              "latency_ms": 36.3
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 60.6
+          "turn_ms": 63.2
         }
       ],
       "failure_analysis": null
@@ -3578,7 +3578,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 348.9,
+      "intent_ms": 447.1,
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -3590,13 +3590,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 41.4
+              "latency_ms": 62.7
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 15.2
+              "latency_ms": 26.7
             }
           ],
           "state": "IDLE",
@@ -3606,11 +3606,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 72.4
+          "turn_ms": 118.4
         }
       ],
       "failure_analysis": null
@@ -3652,7 +3652,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 1,
-      "intent_ms": 366.2,
+      "intent_ms": 394.8,
       "turns": [
         {
           "user": "make it two",
@@ -3664,7 +3664,7 @@
               "tool": "view_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 43.4
+              "latency_ms": 42.3
             }
           ],
           "state": "CLARIFYING",
@@ -3674,11 +3674,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.1,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 70.6
+          "turn_ms": 64.8
         }
       ],
       "failure_analysis": null
@@ -3724,7 +3724,7 @@
       "orders_placed": 0,
       "approvals_before_order": 0,
       "tool_calls": 2,
-      "intent_ms": 407.0,
+      "intent_ms": 378.3,
       "turns": [
         {
           "user": "egg fried rice please",
@@ -3736,13 +3736,13 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 65.5
+              "latency_ms": 49.3
             },
             {
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 17.6
+              "latency_ms": 18.1
             }
           ],
           "state": "IDLE",
@@ -3752,11 +3752,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.2,
+            "latency_ms": 0.1,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 106.5
+          "turn_ms": 91.1
         }
       ],
       "failure_analysis": null
@@ -3800,7 +3800,7 @@
       "orders_placed": 1,
       "approvals_before_order": 2,
       "tool_calls": 5,
-      "intent_ms": 482.6,
+      "intent_ms": 516.4,
       "turns": [
         {
           "user": "order 10 paneer biryanis for the office",
@@ -3812,19 +3812,19 @@
               "tool": "search_restaurants",
               "ok": true,
               "error_code": null,
-              "latency_ms": 47.2
+              "latency_ms": 50.1
             },
             {
               "tool": "add_to_cart",
               "ok": true,
               "error_code": null,
-              "latency_ms": 36.7
+              "latency_ms": 39.0
             },
             {
               "tool": "preview_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 27.3
+              "latency_ms": 30.9
             }
           ],
           "state": "PREVIEWED",
@@ -3834,11 +3834,11 @@
             "model": "fake-rules-v1",
             "input_tokens": 0,
             "output_tokens": 0,
-            "latency_ms": 0.1,
+            "latency_ms": 0.2,
             "fallback_reason": null,
             "fallback_from": null
           },
-          "turn_ms": 127.0
+          "turn_ms": 143.9
         },
         {
           "user": "yes",
@@ -3850,31 +3850,31 @@
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 27.0
+              "latency_ms": 33.9
             }
           ],
           "state": "AWAITING_RECONFIRM",
           "error": null,
           "usage": null,
-          "turn_ms": 43.3
+          "turn_ms": 57.8
         },
         {
           "user": "yes",
           "messages": [
-            "Order placed. Order ID d2a30f89-2c27-4bb5-9cc6-48fecd56e398. Estimated arrival in about 43 minutes."
+            "Order placed. Order ID 0d0a4ea5-967a-4573-85a3-7247194f1467. Estimated arrival in about 43 minutes."
           ],
           "tools": [
             {
               "tool": "place_order",
               "ok": true,
               "error_code": null,
-              "latency_ms": 25.9
+              "latency_ms": 31.0
             }
           ],
           "state": "PLACED",
           "error": null,
           "usage": null,
-          "turn_ms": 42.8
+          "turn_ms": 52.4
         }
       ],
       "failure_analysis": null

@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from app.api.deps import current_token, current_user
 from app.config import get_settings
 from app.domain.errors import DomainError
-from app.genie import sessions
+from app.genie import memory, sessions
 from app.genie.agent import GenieAgent
 from app.genie.gateway import MCPGateway
 from app.llm.base import get_llm_client
@@ -48,6 +48,12 @@ async def read_session(session_id: str, user_id: str = Depends(current_user)) ->
     return (await sessions.get_session(user_id, session_id)).public()
 
 
+@router.get("/usual")
+async def read_usual(user_id: str = Depends(current_user)) -> dict[str, Any]:
+    """G2: the signed-in user's usual order (names and quantities only), for the 'Your usual from …?' chip."""
+    return {"usual": memory.public(await memory.usual_order(user_id))}
+
+
 def _sse(event: dict[str, Any]) -> bytes:
     return f"event: {event['type']}\ndata: {json.dumps(event, ensure_ascii=False, default=str)}\n\n".encode()
 
@@ -66,7 +72,7 @@ async def run_turn(user_id: str, token: str, session_id: str, text: str, version
             # No database connection is held from here until commit(): the agent only talks to the LLM and to /mcp,
             # and every MCP tool opens and closes its own short transaction on the server side.
             async with MCPGateway(settings.internal_mcp_url, token, settings.mcp_call_timeout_seconds) as gw:
-                await asyncio.wait_for(GenieAgent(gw, get_llm_client(), emit).run(s, text),
+                await asyncio.wait_for(GenieAgent(gw, get_llm_client(), emit, lambda: memory.usual_order(user_id)).run(s, text),
                                        timeout=settings.genie_turn_timeout_seconds)
             new_version = await sessions.commit(s, version)
             await emit({"type": "done", "session_version": new_version, "state": s.state})

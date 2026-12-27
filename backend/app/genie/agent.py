@@ -21,12 +21,14 @@ from app.domain import allergens as allergen_dict
 from app.genie import parsing, templates
 from app.genie.gateway import TRANSPORT_ERROR, MCPGateway, ToolOutcome
 from app.genie.intent import MAX_QUANTITY, Intent
+from app.genie.memory import asks_for_usual
 from app.genie.sessions import SessionState
 from app.llm.base import ChatTurn, LLMClient, LLMError
 from app.llm.fake import MEAL_WORDS, quantity_over_limit
 from app.llm.sanitize import sanitize_history
 
 Emit = Callable[[dict[str, Any]], Awaitable[None]]
+Memory = Callable[[], Awaitable[dict[str, Any] | None]]
 MEAT_WORDS = frozenset({"chicken", "mutton", "fish", "prawn", "prawns", "crab", "keema", "lamb", "beef", "pork",
                         "seafood", "egg", "eggs"})
 DIET_ORDER = ("jain", "veg", "eggetarian", "nonveg")  # strictest first; the allowed sets are nested
@@ -83,10 +85,11 @@ def effective_cap(order_cap: int | None, budget: int | None) -> int | None:
 
 
 class GenieAgent:
-    def __init__(self, gateway: MCPGateway, llm: LLMClient, emit: Emit) -> None:
+    def __init__(self, gateway: MCPGateway, llm: LLMClient, emit: Emit, memory: Memory | None = None) -> None:
         self.gw = gateway
         self.llm = llm
         self.emit = emit
+        self.memory = memory
 
     # ------------------------------------------------------------------ helpers
     async def say(self, s: SessionState, text: str, kind: str = "text") -> None:
@@ -159,6 +162,9 @@ class GenieAgent:
             verdict = parsing.classify(text)
             proposal = s.pending.pop("proposal", None)
             s.state = "IDLE"
+            if verdict == parsing.AFFIRM and proposal and proposal.get("usual"):
+                await self.add_usual(s, proposal["usual"], replace=True)
+                return
             if verdict == parsing.AFFIRM and proposal:
                 await self.add_and_preview(s, proposal["dish_id"], proposal["quantity"],
                                            replace=proposal.get("replace", False), proposal=proposal)
@@ -176,6 +182,11 @@ class GenieAgent:
         if too_many is not None:  # deterministic, before any model call (and no quota spent on it)
             await self.say(s, f"I can order at most {MAX_QUANTITY} of one dish in a single order, so I can't order "
                               f"{too_many}. How many would you like, up to {MAX_QUANTITY}?")
+            return
+        if asks_for_usual(text):  # deterministic, from the user's own order history; no model call
+            s.pending.pop("clarify_text", None)
+            s.state = "IDLE"
+            await self.usual(s)
             return
         combined = text
         if s.state == "CLARIFYING" and s.pending.get("clarify_text"):
@@ -293,6 +304,44 @@ class GenieAgent:
             return
         s.pending["last_dish_id"] = dish_id
         await self.emit({"type": "cart", "cart": out.data})
+        await self.preview(s)
+
+    # ------------------------------------------------------------------ preference memory (G2)
+    async def usual(self, s: SessionState) -> None:
+        usual = await self.memory() if self.memory else None
+        if not usual or not usual["items"]:
+            await self.say(s, "I don't have a past order of yours to repeat yet. What would you like?")
+            return
+        cart = await self._cart()
+        if cart.ok and cart.data["lines"] and cart.data["restaurant"]["restaurant_id"] != usual["restaurant_id"]:
+            s.pending["proposal"] = {"usual": usual}
+            s.state = "PROPOSED"
+            await self.say(s, f"Your cart has items from {cart.data['restaurant']['name']}. Replace them with your usual "
+                              f"from {usual['restaurant_name']} ({templates.item_list(usual['items'])})? Reply 'yes' or 'no'.")
+            return
+        await self.add_usual(s, usual, replace=not (cart.ok and cart.data["lines"]))
+
+    async def add_usual(self, s: SessionState, usual: dict[str, Any], replace: bool) -> None:
+        """Re-add the usual through add_to_cart, so every current rule applies; then the normal preview and 'yes'."""
+        added, skipped, last = [], [], None
+        for item in usual["items"]:
+            # The first item that is accepted replaces the old cart; the rest join it.
+            out = await self.call("add_to_cart", {"dish_id": item["dish_id"], "quantity": item["quantity"], "mode": "set",
+                                                  "replace_cart": replace and not added, **self.constraint_args(s)})
+            if out.ok:
+                added.append(item)
+                last = out
+                s.pending["last_dish_id"] = item["dish_id"]
+            else:
+                skipped.append(f"{item['name']} ({self.explain_error(out).rstrip('.')})")
+        times = usual["times_ordered"]
+        intro = f"Your usual from {usual['restaurant_name']}" + (f", ordered {times} times" if times > 1 else "")
+        if not added:
+            await self.say(s, f"{intro} can't be ordered right now: " + "; ".join(skipped) + ". What else would you like?")
+            return
+        await self.emit({"type": "cart", "cart": last.data})
+        note = f" I left out {'; '.join(skipped)}." if skipped else ""
+        await self.say(s, f"{intro}: {templates.item_list(added)}.{note}")
         await self.preview(s)
 
     # ------------------------------------------------------------------ intents

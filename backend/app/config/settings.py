@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     travel_speed_kmph: float = 25.0
     max_delivery_km: float = 30.0
     sim_time_scale: float = Field(default=0.1, gt=0)
+    # Real seconds an order stays cancellable (PLACED/ACCEPTED) whatever the time scale, so an MCP client or
+    # agent that cancels right after placing is not beaten by an accelerated simulator.
+    cancel_window_seconds: int = Field(default=120, ge=1, le=3600)
 
     # LLM
     llm_provider: str = "fake"  # fake | gemini | groq

@@ -1,4 +1,4 @@
-// Thin client for the Twiggy REST API and the Genie event stream. The token stays in sessionStorage for this tab.
+﻿// Thin client for the Twiggy REST API and the Genie event stream. The token stays in sessionStorage for this tab.
 
 export type VegType = "veg" | "egg" | "nonveg";
 
@@ -76,6 +76,18 @@ export interface TrackInfo {
   cancellable: boolean;
 }
 
+export interface Usual {
+  restaurant_name: string;
+  times_ordered: number;
+  items: { name: string; quantity: number }[];
+  last_total_inr: number;
+}
+
+export type StatusEvent =
+  | { type: "status"; order_id: string; status: string; at: string }
+  | { type: "ping" }
+  | { type: "end"; status: string };
+
 export type GenieEvent =
   | { type: "message_delta"; text: string }
   | { type: "message"; text: string; kind: "text" | "preview" | "placed" }
@@ -134,6 +146,7 @@ export const api = {
   cart: () => request<Cart>("/api/cart"),
   newSession: () => request<{ session_id: string; version: number }>("/api/genie/sessions", { method: "POST" }),
   track: (id: string) => request<TrackInfo>(`/api/orders/${id}`),
+  usual: () => request<{ usual: Usual | null }>("/api/genie/usual"),
   cancel: (id: string) => request<TrackInfo>(`/api/orders/${id}/cancel`, { method: "POST", body: "{}" }),
 };
 
@@ -148,7 +161,13 @@ export async function* sendMessage(sessionId: string, text: string, version: num
     const body = await res.json().catch(() => ({}));
     throw new ApiError(res.status, body?.error?.code ?? "HTTP_" + res.status, body?.error?.message ?? "Genie is unavailable.");
   }
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  yield* readEvents<GenieEvent>(res);
+}
+
+
+/** Reads a Server-Sent Events body and yields each event's JSON payload. */
+async function* readEvents<T>(res: Response): AsyncGenerator<T> {
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   for (;;) {
     const { value, done } = await reader.read();
@@ -159,7 +178,16 @@ export async function* sendMessage(sessionId: string, text: string, version: num
       const block = buffer.slice(0, cut);
       buffer = buffer.slice(cut + 2);
       const data = block.split("\n").find((l) => l.startsWith("data: "));
-      if (data) yield JSON.parse(data.slice(6)) as GenieEvent;
+      if (data) yield JSON.parse(data.slice(6)) as T;
     }
   }
+}
+
+/** Live order tracking (G3): the server pushes one event per status change until the order is delivered or cancelled. */
+export async function* liveStatus(orderId: string, signal: AbortSignal): AsyncGenerator<StatusEvent> {
+  const res = await fetch(`/api/orders/${orderId}/events`, {
+    headers: { Authorization: `Bearer ${tokenStore.get() ?? ""}` }, signal,
+  });
+  if (!res.ok || !res.body) throw new ApiError(res.status, "HTTP_" + res.status, "Live tracking is unavailable.");
+  yield* readEvents<StatusEvent>(res);
 }

@@ -69,10 +69,30 @@ replica. Search loads a city's dishes (≤ 500 rows) per call; measured latencie
 
 ## 8. Deployment risks
 
-Deployment needs the team's Railway account and a Gemini key; neither is available here. The container fetches the
-dataset from the official URL with a pinned SHA-256 at start (`--download`), because the dataset is not committed.
+Deployed on Railway on 27 Dec 2026 (see DEPLOYMENT_VERIFICATION.md); the LLM provider is Groq `openai/gpt-oss-20b`.
+The container fetches the dataset from the official URL with a pinned SHA-256 at start (`--download`), because the
+dataset is not committed. Remaining risks: Railway Trial credit running out before 31 Jan (plan, not code); Railway
+`railway.json` config-as-code is supported until 1 Jan 2027 per Railway's notice; Groq free tier is 100 requests/day.
 
-## 9. Verification commands
+## 9. Final competition-readiness pass (27 Dec 2026)
+
+The official brief was re-read line by line against the code (matrix: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md)).
+
+| ID | Pri | Finding | Evidence | Resolution |
+|---|---|---|---|---|
+| M | P1 | `cancel_order` was effectively unusable for real MCP clients on the live service: with `SIM_TIME_SCALE=0.1` an order reached PREPARING **6 s** after placement, so a client or agent that cancels after a few seconds of thought always got `NOT_CANCELLABLE` | Official MCP Inspector 2.13.0 against the live URL: place → cancel returned `NOT_CANCELLABLE`, order already PREPARING | `CANCEL_WINDOW_SECONDS` (default 120 s real time): PREPARING and later stages shift so the cancel window never closes sooner; stage order and gaps unchanged, DB CHECKs hold. Tests `tests/unit/test_lifecycle_schedule.py`; Inspector re-run: `cancel_order → CANCELLED` |
+| N | P1 | G2 preference memory ("your usual from Meghana's?") not implemented | brief, Good-to-have G2 | `app/genie/memory.py`, `GET /api/genie/usual`, deterministic "my usual" handling in the agent; items re-added through MCP `add_to_cart`, normal preview and "yes". Tests `tests/agent/test_memory_and_live.py`, `tests/unit/test_memory.py` |
+| O | P1 | G3 live order tracking pushed into the chat not implemented (manual "Check status" only) | brief, Good-to-have G3 | `GET /api/orders/{id}/events` (SSE, ownership checked before streaming); web app posts each status change into the chat with a progress bar. Tests in `test_memory_and_live.py` |
+| P | P2 | Bonus voice ordering and time-of-day suggestions absent | brief, Bonus | Browser Web Speech API (speech in, `en-IN`) and speechSynthesis (speech out); suggestions by local hour. Frontend only; a spoken order is the same chat turn, so preview and "yes" still apply |
+| Q | P2 | No external-client verification of all eight tools | gate 5 | `scripts/inspector_check.ps1` drives all 8 tools through the official MCP Inspector CLI: 13/13 local and live |
+| R | P2 | No reproducible simulation of the 15 hidden MCP tasks | brief, hidden tests | `eval/hidden_mcp.py`: 15 tasks, 54 checks, expected outcomes from the raw dataset; 15/15 local and live |
+
+Not changed, with reasons: multiple server workers (throughput levels off at ~20 MCP calls/s locally, latency grows
+linearly with concurrency, 0 errors; adding workers would make the in-memory rate limiter per-process and is a
+process-model change on deadline day; the hidden tests are sequential). Group orders (bonus) not built: shared carts
+across users would weaken the one-user-per-cart invariant of M1.
+
+## 10. Verification commands
 
 ```powershell
 .\scripts\verify.ps1          # compile, lint, unit tests, dataset audit

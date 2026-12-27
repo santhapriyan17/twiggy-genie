@@ -1,13 +1,13 @@
-# Testing
+﻿# Testing
 
-## Layout (`backend/tests`, 273 tests)
+## Layout (`backend/tests`, 299 tests)
 
 | Suite | Count | Needs | Covers |
 |---|---|---|---|
-| `unit` | 196 | nothing | allergen dictionary, diet sets (Hypothesis), ETA, policy rules, approval parser, FakeLLM (incl. out-of-bounds quantity → handled error), sanitiser (incl. address/PIN redaction), confirmation IDs, Gemini adapter (stub client), Groq adapter (mocked SDK: nullable strict schema, nulls take defaults, rejected generation re-validated without a second request, invalid output, 401/429/timeout/network/unknown model, breaker, fallback labelling, tokens), deterministic agent rules found by live runs (food + rule = order, dish-word normalisation incl. "non veg", quantity limit incl. Hinglish budgets), search spelling fallback, DB URL normalisation, provider validation, independent eval oracle (no `app` imports, aliases, diet sets, budget/ETA boundaries, mismatch codes) |
+| `unit` | 216 | nothing | lifecycle schedule (real-time cancel window at any time scale), "usual" phrase detection, allergen dictionary, diet sets (Hypothesis), ETA, policy rules, approval parser, FakeLLM (incl. out-of-bounds quantity → handled error), sanitiser (incl. address/PIN redaction), confirmation IDs, Gemini adapter (stub client), Groq adapter (mocked SDK: nullable strict schema, nulls take defaults, rejected generation re-validated without a second request, invalid output, 401/429/timeout/network/unknown model, breaker, fallback labelling, tokens), deterministic agent rules found by live runs (food + rule = order, dish-word normalisation incl. "non veg", quantity limit incl. Hinglish budgets), search spelling fallback, DB URL normalisation, provider validation, independent eval oracle (no `app` imports, aliases, diet sets, budget/ETA boundaries, mismatch codes) |
 | `integration` | 31 | PostgreSQL | cart rules, confirmations (replay, revoke, stale, expiry), reconfirmation, 8-way concurrent placement, catalogue lock, immutable snapshots, cancellation window, user isolation |
 | `protocol` | 12 | PostgreSQL + test server | official MCP client over HTTP in legacy and auto modes; exactly 8 tools; every success and error validated against `outputSchema`; 401 / 405 / 403 / 413; no redirect; misspelled query corrected and reported, unrelated query never widened |
-| `agent` | 17 | PostgreSQL + test server | Genie over SSE: approval gating, refusal, clarification, approve-with-change, two-step high value, loosening refused, injection, privacy, confirmation-ID redaction, multi-item append, ask before replacing the cart, session lease (concurrent turns, expired lease, pool of 2 with slow LLM and no idle-in-transaction) |
+| `agent` | 23 | PostgreSQL + test server | preference memory ("my usual" re-orders through the tools, obeys today's profile, needs "yes", ignores cancelled orders), live tracking SSE (pushes changes, private), Genie over SSE: approval gating, refusal, clarification, approve-with-change, two-step high value, loosening refused, injection, privacy, confirmation-ID redaction, multi-item append, ask before replacing the cart, session lease (concurrent turns, expired lease, pool of 2 with slow LLM and no idle-in-transaction) |
 | `security` | 17 | PostgreSQL + test server | auth on every REST route, admin token, hashed secrets, explicit profile confirm, cross-user access, raw descriptions, error leakage, mass-assignment |
 
 ## Running
@@ -38,7 +38,7 @@ No PostgreSQL install? The final round used portable PostgreSQL 16.2 binaries fr
 
 ## Last run
 
-26 Dec 2026, Windows 11, Python 3.14.0, PostgreSQL 16 (local install): **273 passed** in 60 s (one invocation of `scripts/test.ps1`). `ruff check`: all checks passed.
+27 Dec 2026, Windows 11, Python 3.14.0, PostgreSQL 16 (local install): **299 passed** in 74 s (one invocation of `scripts/test.ps1`). `ruff check`: all checks passed.
 
 Live provider checks are deliberately not part of the suite (they need keys and spend quota): `scripts/check_groq.py`, `scripts/check_gemini.py`, and the live runs of `eval/runner.py` and `eval/adversarial.py` (results in [EVALUATION.md](../EVALUATION.md)). Every unit test added after the live runs names the live observation it pins down.
 

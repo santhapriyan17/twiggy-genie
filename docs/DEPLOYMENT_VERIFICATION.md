@@ -11,7 +11,10 @@ Replace `<host>` with `<app>.up.railway.app`. In PowerShell, use `curl.exe` (not
 | 3 | MCP auth | `curl.exe -i -X POST https://<host>/mcp` | 401, no redirect |
 | 4 | Host/Origin protection | `curl.exe -i -X POST https://<host>/mcp -H "Origin: https://evil.example" -H "Authorization: Bearer <token>"` | 403 |
 | 5 | All 8 MCP tools | `python scripts/benchmark_mcp.py --base-url https://<host> --rounds 5` | 8/8 tools succeed |
-| 6 | MCP Inspector | `npx @modelcontextprotocol/inspector` → Streamable HTTP → `https://<host>/mcp`, header `Authorization: Bearer <token>` | Connects; exactly 8 tools; `search_restaurants` returns structured content |
+| 6 | MCP Inspector | `.\scripts\inspector_check.ps1 -BaseUrl https://<host>` (official Inspector CLI; or the UI: `npx @modelcontextprotocol/inspector` → Streamable HTTP → `https://<host>/mcp`, header `Authorization: Bearer <token>`) | All 8 tools in a real order flow; forged confirmation refused; replay idempotent; cross-user track refused; no token refused |
+| 11 | Hidden-test simulation | `python eval/hidden_mcp.py --base-url https://<host> --out eval/results/hidden-mcp-live` | 15/15 tasks |
+| 12 | Concurrency | `python eval/concurrency.py --base-url https://<host> --dupes 5 --users 5` | 1 order from 5 simultaneous places; 0 errors |
+| 13 | Live tracking + usual (after the 27 Dec update) | Browser: place an order → status changes appear in the chat without clicking; reload → "Your usual from …?" chip | As described |
 | 7 | Groq live (local key) | `python scripts/check_groq.py` | `provider=groq model=openai/gpt-oss-20b mode=strict json_schema …` plus a JSON intent |
 | 8 | Live eval (Groq) | `python eval/runner.py --base-url https://<host>` | Writes `eval/results/latest-groq.md`. 0 critical / 0 constraint violations. Report "Model turns" and fallback turns honestly |
 | 9 | Web app, incognito | Open `https://<host>` in a private window, log in as `demo.veg@twiggy.test` | Chat works; the order is placed only after "Yes"; the model line shows `groq · openai/gpt-oss-20b` |
@@ -26,8 +29,10 @@ Replace `<host>` with `<app>.up.railway.app`. In PowerShell, use `curl.exe` (not
 | 3 | 27 Dec | ✅ pass | 401, no redirect |
 | 4 | 27 Dec | ✅ pass | `Origin: https://evil.example` → 403; the app's own origin → 200 and `tools/list` returns exactly the 8 tool names |
 | 5 | 27 Dec | ✅ pass | `benchmark_mcp.py --rounds 5`: 8/8 tools succeed; medians 305–436 ms measured from a client in India (network round trip included; the same tools take 6–20 ms locally) |
-| 6 | — | not run | MCP Inspector not opened; check 4 (raw `tools/list`) and check 5 (official MCP client) cover connection and the 8 tools |
+| 6 | 27 Dec | ✅ pass | Official MCP Inspector 2.13.0 CLI, 13/13 checks: all 8 tools in an order flow, fake confirmation → `CONFIRMATION_INVALID`, replay → same order, cross-user `track_order` → `ORDER_NOT_FOUND`, no token refused. On the version deployed then, `cancel_order` returned `NOT_CANCELLABLE` because the order was already PREPARING (6 s window) — fixed by CR-5, see check 6b |
 | 7 | 26 Dec | ✅ pass | run locally with the same model: strict JSON Schema accepted, 936 ms |
 | 8 | — | partly | One live Genie turn via the API: answered by `groq · openai/gpt-oss-20b` in 589 ms, no fallback, search → add_to_cart → preview, 0 orders before approval. The full 40-intent run is in EVALUATION.md (run locally; a run against this URL waits for the daily Groq quota) |
 | 9 | 27 Dec | ✅ pass | Browser, Quick start (veg, peanut allergy): "a paneer dish under 300" → preview of Kadai Paneer ₹184, model line "Understood by groq · openai/gpt-oss-20b · 429 ms · 845+178 tokens"; "yes" → "Order placed", status "preparing"; Check status works. Demo-password login is for the team to try in incognito |
 | 10 | — | not run on the live service | Not run, to avoid breaking the live key; the same behaviour is covered by unit tests (401 → circuit breaker → labelled rule-based fallback) and the agent tests |
+| 11 | 27 Dec | ✅ pass | `eval/hidden_mcp.py`: 15/15 tasks, 55/55 checks on the version deployed then (`eval/results/runs/hidden-mcp-live-before-cancel-fix.md`) |
+| 6b, 12, 13 | — | pending redeploy | Run after the 27 Dec update is deployed (cancel window, live tracking, usual); local results: Inspector 13/13 with `cancel_order → CANCELLED`, concurrency 10 → 1 order, browser checks pass |

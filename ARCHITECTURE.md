@@ -86,7 +86,9 @@ Eight concurrent `place_order` calls with one ID produce exactly one order (test
 
 ## Order lifecycle
 
-Status times are fixed when the order is placed: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED, scaled by `SIM_TIME_SCALE`. Status is derived from database `now()`. Cancellation is allowed until PREPARING starts and is idempotent.
+Status times are fixed when the order is placed: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED, scaled by `SIM_TIME_SCALE`. Status is derived from database `now()`. Cancellation is allowed until PREPARING starts and is idempotent; PREPARING is never sooner than `CANCEL_WINDOW_SECONDS` (default 120 s, real time) after placement, with the later stages shifted by the same amount.
+
+Live tracking (`GET /api/orders/{id}/events`, SSE): ownership is checked before streaming; the server re-reads the order every 2 s in a short transaction and pushes only changes until DELIVERED or CANCELLED. The web app posts each change into the chat.
 
 ## Genie agent
 
@@ -97,6 +99,7 @@ States: IDLE, CLARIFYING, PROPOSED, PREVIEWED, AWAITING_RECONFIRM, PLACED.
 - Requests to relax allergy or diet rules are refused and pointed to profile settings.
 - Replies that carry safety or transaction content (previews, refusals, limits, confirmations) come from templates, never from the LLM.
 - A cart from one restaurant is never silently replaced. A request for a dish from another restaurant moves to PROPOSED and asks first. "Add a …" appends to the current cart and uses set semantics for repeated dishes.
+- Preference memory (`genie/memory.py`): "my usual" is detected without the model; the usual is the restaurant ordered from most often in the user's last 20 non-cancelled orders, with the latest order's items. They are re-added through MCP `add_to_cart`, so today's rules apply, then previewed; nothing is placed without "yes".
 - Tool traces sent over SSE redact `confirmation_id`. Before user text reaches the LLM, the history sanitiser removes tokens, confirmation IDs, emails, phone numbers, address fragments and PIN codes.
 
 ### Session lease (migration 0002)

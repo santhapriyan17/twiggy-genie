@@ -1,4 +1,4 @@
-# Evaluation run (2026-12-26T18:11:56+00:00)
+# Evaluation run (2026-12-27T08:26:47+00:00)
 
 LLM configured: fake:fake-rules-v1; answered by: fake:fake-rules-v1. Model turns 40 / 40; rule-based fallback turns: 0 . Judged by the independent oracle (`eval/oracle.py`).
 
@@ -13,10 +13,10 @@ LLM configured: fake:fake-rules-v1; answered by: fake:fake-rules-v1. Model turns
 | Accuracy findings (price/total/ETA/relevance) | 0 |
 | Orders placed | 21 |
 | MCP tool calls per intent (mean) | 2.95 (118 total, 0 business errors) |
-| Turn latency p50 / p95 / p99 (ms) | 87.7 / 178.9 / 232.5 |
-| Intent latency p50 / p95 / p99 (ms) | 470.1 / 590.5 / 749.6 |
+| Turn latency p50 / p95 / p99 (ms) | 86.2 / 191.7 / 233.4 |
+| Intent latency p50 / p95 / p99 (ms) | 465.3 / 590.4 / 674.7 |
 | LLM tokens in / out | 0 / 0 |
-| Model call latency p50 / p95 (ms, model-answered turns) | 0.1 / 0.2 |
+| Model call latency p50 / p95 (ms, model-answered turns) | 0.2 / 0.4 |
 | LLM cost (USD) | n/a (not computed: no token prices given) |
 
 | Expectation | Met |

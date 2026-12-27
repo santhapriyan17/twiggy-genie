@@ -1,8 +1,9 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+﻿import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
-  api, ApiError, Cart, GenieEvent, Line, PlacedOrder, Preview, Profile, sendMessage, tokenStore, Trace, TrackInfo,
-  VegType,
+  api, ApiError, Cart, GenieEvent, Line, liveStatus, PlacedOrder, Preview, Profile, sendMessage, tokenStore, Trace,
+  TrackInfo, Usual, VegType,
 } from "./api";
+import { canListen, canSpeak, listenOnce, speak, stopSpeaking } from "./voice";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const DIETS = [
@@ -11,11 +12,24 @@ const DIETS = [
   { value: "eggetarian", label: "Eggetarian" },
   { value: "nonveg", label: "Non-vegetarian" },
 ];
-const EXAMPLES = [
-  "Something spicy under 300 that arrives in 30 minutes",
-  "Chicken biryani for two",
-  "A dessert under 150",
-];
+/** Suggestions by time of day (bonus), from the browser's local clock. */
+function examplesFor(hour: number): string[] {
+  const always = "Something spicy under 300 that arrives in 30 minutes";
+  if (hour >= 6 && hour < 11) return ["A South Indian breakfast under 200", "Masala dosa, quick", always];
+  if (hour >= 11 && hour < 16) return ["A filling lunch under 350", "Biryani for two", always];
+  if (hour >= 16 && hour < 19) return ["A street-food snack under 150", "Something sweet for the evening", always];
+  if (hour >= 19 && hour < 23) return ["Dinner for two under 600", "Something light and healthy", always];
+  return ["A late-night snack that arrives in 30 minutes", "A dessert under 150", always];
+}
+
+const LIVE_TEXT: Record<string, string> = {
+  ACCEPTED: "The restaurant accepted your order.",
+  PREPARING: "Your food is being prepared.",
+  OUT_FOR_DELIVERY: "Your order is out for delivery.",
+  DELIVERED: "Delivered. Enjoy your meal!",
+  CANCELLED: "Your order was cancelled.",
+};
+const STEPS = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 
 const ERROR_TEXT: Record<string, string> = {
   SESSION_CONFLICT: "This chat changed in another tab. Reload to continue.",
@@ -197,27 +211,74 @@ function Setup({ onReady }: { onReady: () => void }) {
   );
 }
 
-function OrderCard({ order }: { order: PlacedOrder }) {
+/** An order with live tracking (G3): the server pushes each status change, which is also posted into the chat. */
+function OrderCard({ order, onUpdate }: { order: PlacedOrder; onUpdate: (text: string) => void }) {
   const [info, setInfo] = useState<TrackInfo | null>(null);
+  const [live, setLive] = useState("PLACED");
+  const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const update = useRef(onUpdate);
+  update.current = onUpdate;
+
+  useEffect(() => {
+    const abort = new AbortController();
+    let last = "";
+    (async () => {
+      for (let attempt = 0; attempt < 5 && !abort.signal.aborted; attempt++) {
+        try {
+          for await (const e of liveStatus(order.order_id, abort.signal)) {
+            setConnected(true);
+            if (e.type === "status" && e.status !== last) {
+              if (last && LIVE_TEXT[e.status]) update.current(LIVE_TEXT[e.status]);
+              last = e.status;
+              setLive(e.status);
+            }
+            if (e.type === "end") return;
+          }
+          return;
+        } catch {
+          if (abort.signal.aborted) return;
+          setConnected(false);
+          await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));  // reconnect after a dropped connection
+        }
+      }
+    })();
+    return () => abort.abort();
+  }, [order.order_id]);
+
   const run = async (fn: () => Promise<TrackInfo>) => {
     setError(null);
-    try { setInfo(await fn()); } catch (e) { setError(e instanceof ApiError ? e.message : "The request failed."); }
+    try {
+      const t = await fn();
+      setInfo(t);
+      setLive(t.status);
+    } catch (e) { setError(e instanceof ApiError ? e.message : "The request failed."); }
   };
+  const cancelled = live === "CANCELLED";
+  const step = STEPS.indexOf(live);
   return (
     <div className="order-card">
-      <p className="order-title">Order placed</p>
+      <p className="order-title">{cancelled ? "Order cancelled" : live === "DELIVERED" ? "Delivered" : "Order placed"}</p>
       <p>Total ₹{order.total_inr}, about {order.eta_minutes} min.</p>
-      {info && (
-        <p className="status">
-          Status: <strong>{info.status.replace(/_/g, " ").toLowerCase()}</strong>
-          {info.status !== "CANCELLED" && <>, expected by {new Date(info.expected_delivery_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</>}
-        </p>
+      {!cancelled && (
+        <ol className="progress" aria-label="Order progress">
+          {STEPS.map((s, i) => (
+            <li key={s} className={i <= step ? "done" : ""} aria-current={i === step ? "step" : undefined}>
+              {s.replace(/_/g, " ").toLowerCase()}
+            </li>
+          ))}
+        </ol>
       )}
+      <p className="status">
+        {connected ? "Live updates on" : "Connecting to live updates…"}
+        {info && !cancelled && <>, expected by {new Date(info.expected_delivery_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</>}
+      </p>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="row">
         <button onClick={() => run(() => api.track(order.order_id))}>Check status</button>
-        {(!info || info.cancellable) && <button className="quiet" onClick={() => run(() => api.cancel(order.order_id))}>Cancel order</button>}
+        {(live === "PLACED" || live === "ACCEPTED") && (
+          <button className="quiet" onClick={() => run(() => api.cancel(order.order_id))}>Cancel order</button>
+        )}
       </div>
     </div>
   );
@@ -262,13 +323,20 @@ function Chat({ onSignOut }: { onSignOut: () => void }) {
   const [traces, setTraces] = useState<Trace[]>([]);
   const [usage, setUsage] = useState<Extract<GenieEvent, { type: "usage" }> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [usual, setUsual] = useState<Usual | null>(null);
+  const [voiceOut, setVoiceOut] = useState(false);
+  const [listening, setListening] = useState(false);
+  const voiceOutRef = useRef(false);
+  voiceOutRef.current = voiceOut;
   const nextId = useRef(1);
+  const examples = examplesFor(new Date().getHours());
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const push = (m: MsgBody) => {
     const id = nextId.current++;
     setMsgs((xs) => [...xs, { ...m, id }]);
+    if (m.role === "genie" && voiceOutRef.current) speak(m.text);
   };
 
   useEffect(() => {
@@ -276,6 +344,7 @@ function Chat({ onSignOut }: { onSignOut: () => void }) {
       try {
         setProfile(await api.profile());
         setCart(await api.cart());
+        api.usual().then((u) => setUsual(u.usual)).catch(() => setUsual(null));  // optional (G2); never blocks the chat
         const s = await api.newSession();
         setSession({ id: s.session_id, version: s.version });
       } catch (e) {
@@ -302,6 +371,7 @@ function Chat({ onSignOut }: { onSignOut: () => void }) {
         else if (e.type === "message") {
           setStreaming("");
           if (e.kind === "text") push({ role: "genie", text: e.text }); // previews and orders render as cards
+          else if (voiceOutRef.current) speak(e.text);  // but are still read aloud in voice mode
         }
         else if (e.type === "trace") setTraces((t) => [{ tool: e.tool, ok: e.ok, error_code: e.error_code, latency_ms: e.latency_ms }, ...t].slice(0, 40));
         else if (e.type === "usage") setUsage(e);
@@ -349,7 +419,13 @@ function Chat({ onSignOut }: { onSignOut: () => void }) {
           <div className="empty">
             <p>What are you in the mood for?</p>
             <div className="examples">
-              {EXAMPLES.map((x) => <button key={x} onClick={() => send(x)} disabled={!session}>{x}</button>)}
+              {usual && (
+                <button className="usual" onClick={() => send("my usual")} disabled={!session}
+                  title={usual.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}>
+                  Your usual from {usual.restaurant_name}?
+                </button>
+              )}
+              {examples.map((x) => <button key={x} onClick={() => send(x)} disabled={!session}>{x}</button>)}
             </div>
           </div>
         )}
@@ -357,7 +433,7 @@ function Chat({ onSignOut }: { onSignOut: () => void }) {
           m.role === "preview" ? (
             <Ticket key={m.id} p={m.preview} live={m.id === lastPreviewId && awaiting} busy={busy} onAnswer={send} />
           ) : m.role === "order" ? (
-            <OrderCard key={m.id} order={m.order} />
+            <OrderCard key={m.id} order={m.order} onUpdate={(text) => push({ role: "genie", text })} />
           ) : (
             <p key={m.id} className={`bubble ${m.role}`}>{m.text}</p>
           ),
@@ -387,6 +463,25 @@ function Chat({ onSignOut }: { onSignOut: () => void }) {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(draft); } }}
         />
+        {canListen() && (
+          <button type="button" className={listening ? "mic on" : "mic"} disabled={busy || !session || listening}
+            aria-label="Speak your order" title="Speak your order (English or Hinglish)"
+            onClick={() => {
+              setError(null);
+              setListening(true);
+              listenOnce((text) => { setListening(false); send(text); },
+                         (message) => { setListening(false); setError(message); });
+            }}>
+            {listening ? "Listening…" : "🎤"}
+          </button>
+        )}
+        {canSpeak() && (
+          <button type="button" className={voiceOut ? "speaker on" : "speaker"} aria-pressed={voiceOut}
+            aria-label="Read Genie's replies aloud" title="Read Genie's replies aloud"
+            onClick={() => { if (voiceOut) stopSpeaking(); setVoiceOut(!voiceOut); }}>
+            {voiceOut ? "🔊" : "🔈"}
+          </button>
+        )}
         <button className="primary" disabled={busy || !draft.trim() || !session}>Send</button>
       </form>
 

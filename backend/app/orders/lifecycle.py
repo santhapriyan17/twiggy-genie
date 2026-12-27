@@ -7,13 +7,16 @@ multiplied by SIM_TIME_SCALE):
   PREPARING         +60
   OUT_FOR_DELIVERY  +max(90, 60 * max prep minutes)
   DELIVERED         +max(OUT_FOR_DELIVERY offset + 30, 60 * ETA minutes)
-Cancellation is allowed only while status is PLACED or ACCEPTED (before preparing_at); a DB CHECK
+PREPARING and the stages after it are pushed back so PREPARING is at least CANCEL_WINDOW_SECONDS (real time,
+default 120) after placement. Cancellation is allowed only while status is PLACED or ACCEPTED (before preparing_at); a DB CHECK
 enforces the same rule.
 """
 
 from __future__ import annotations
 
+import asyncio
 import uuid
+from collections.abc import AsyncIterator
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -33,15 +36,19 @@ STATES = ("PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED")
 
 
 def schedule_from(now: datetime, max_prep_minutes: int, eta_minutes: int) -> dict[str, datetime]:
-    k = get_settings().sim_time_scale
+    s = get_settings()
+    k = s.sim_time_scale
     out_s = max(MIN_OUT_OFFSET_S, 60 * max_prep_minutes)
     deliver_s = max(out_s + DELIVER_AFTER_OUT_S, 60 * eta_minutes)
+    # PREPARING (the end of the cancel window) never comes sooner than cancel_window_seconds of real time;
+    # the later stages shift by the same amount so their order and gaps are unchanged.
+    shift = max(0.0, s.cancel_window_seconds - PREPARE_OFFSET_S * k)
     return {
         "placed_at": now,
         "accepted_at": now + timedelta(seconds=ACCEPT_OFFSET_S * k),
-        "preparing_at": now + timedelta(seconds=PREPARE_OFFSET_S * k),
-        "out_for_delivery_at": now + timedelta(seconds=out_s * k),
-        "delivered_at": now + timedelta(seconds=deliver_s * k),
+        "preparing_at": now + timedelta(seconds=PREPARE_OFFSET_S * k + shift),
+        "out_for_delivery_at": now + timedelta(seconds=out_s * k + shift),
+        "delivered_at": now + timedelta(seconds=deliver_s * k + shift),
     }
 
 
@@ -101,6 +108,33 @@ async def track_order(user_id: str, order_id: str) -> dict[str, Any]:
         row = await _order_row(conn, user_id, order_id, lock=False)
         now = (await conn.execute(text("SELECT now()"))).scalar_one()
         return order_view(row, await _items(conn, row["id"]), now)
+
+
+FINAL_STATES = ("DELIVERED", "CANCELLED")
+LIVE_POLL_SECONDS = 2.0
+LIVE_MAX_SECONDS = 1800.0
+LIVE_HEARTBEAT_SECONDS = 15.0
+
+
+async def status_events(user_id: str, order_id: str, first: dict[str, Any], poll_s: float = LIVE_POLL_SECONDS,
+                        max_s: float = LIVE_MAX_SECONDS) -> AsyncIterator[dict[str, Any]]:
+    """Live tracking events: the current status, then one event per change, ending at a final state or after max_s.
+    Each poll is its own short read; no connection is held between polls. A `ping` keeps idle proxies open."""
+    loop = asyncio.get_running_loop()
+    started = last_beat = loop.time()
+    last = first["status"]
+    yield {"type": "status", "order_id": first["order_id"], "status": last, "at": first["timeline"][-1]["at"]}
+    while last not in FINAL_STATES and loop.time() - started < max_s:
+        await asyncio.sleep(poll_s)
+        view = await track_order(user_id, order_id)
+        if view["status"] != last:
+            last = view["status"]
+            last_beat = loop.time()
+            yield {"type": "status", "order_id": view["order_id"], "status": last, "at": view["timeline"][-1]["at"]}
+        elif loop.time() - last_beat >= LIVE_HEARTBEAT_SECONDS:
+            last_beat = loop.time()
+            yield {"type": "ping"}
+    yield {"type": "end", "status": last}
 
 
 async def list_orders(user_id: str) -> list[dict[str, Any]]:

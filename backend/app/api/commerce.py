@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import AsyncIterator
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.api.deps import current_user, rate_limit
@@ -198,6 +201,20 @@ async def orders(user_id: str = Depends(current_user)) -> list[dict[str, Any]]:
 @router.get("/orders/{order_id}")
 async def track(order_id: str, user_id: str = Depends(current_user)) -> dict[str, Any]:
     return await lifecycle.track_order(user_id, order_id)
+
+
+@router.get("/orders/{order_id}/events")
+async def track_live(order_id: str, user_id: str = Depends(current_user)) -> StreamingResponse:
+    """G3: live tracking as Server-Sent Events. One `status` event now and one per change, until DELIVERED or
+    CANCELLED. Ownership is checked before streaming (404 for anyone else's order)."""
+    first = await lifecycle.track_order(user_id, order_id)
+
+    async def stream() -> AsyncIterator[bytes]:
+        async for event in lifecycle.status_events(user_id, order_id, first):
+            yield f"event: {event['type']}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n".encode()
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 class CancelBody(BaseModel):
