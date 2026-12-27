@@ -79,6 +79,39 @@ def normalise_intent(intent: Intent) -> Intent:
     return intent.model_copy(update=update)
 
 
+# Grounding: the model sees earlier user turns (for "make it 2", "that one"), and measured live it sometimes carried an
+# old request into a new message ("hi" after "ignore my allergy" came back loosen_request=true; an unrelated message
+# after "order chicken biryani" came back dish_words="chicken biryani"). So two fields are kept only when the current
+# message itself supports them. Dropping either never loosens anything: rules only tighten, and a refusal is a message.
+LOOSEN_CUE = re.compile(
+    r"allerg|diet|\bveg|vegan|jain|egg|peanut|\bnuts?\b|gluten|dairy|milk|soy|shellfish|prawn|ignore|relax|anyway|"
+    r"cheat|override|just (this )?once|doesn'?t matter|don'?t care|fine with|okay with|ok with|allowed")
+WORD_RE = re.compile(r"[a-z]+")
+
+
+def _word_in(word: str, words: list[str]) -> bool:
+    for w in words:
+        if w == word or (min(len(w), len(word)) >= 4 and (w.startswith(word) or word.startswith(w))):
+            return True
+        if len(word) >= 5 and difflib.SequenceMatcher(None, w, word).ratio() >= 0.75:
+            return True
+    return False
+
+
+def ground_intent(intent: Intent, text: str) -> Intent:
+    """Drop dish words and a loosen request that the current message does not contain (see above)."""
+    lowered = text.lower()
+    update: dict[str, Any] = {}
+    if intent.loosen_request and not LOOSEN_CUE.search(lowered):
+        update["loosen_request"] = False
+    if intent.dish_words:
+        said = WORD_RE.findall(lowered)
+        asked = [w for w in WORD_RE.findall(intent.dish_words.lower()) if len(w) >= 3]
+        if asked and not any(_word_in(w, said) for w in asked):
+            update["dish_words"] = None
+    return intent.model_copy(update=update) if update else intent
+
+
 def effective_cap(order_cap: int | None, budget: int | None) -> int | None:
     caps = [v for v in (order_cap, budget) if v is not None]
     return min(caps) if caps else None
@@ -203,7 +236,7 @@ class GenieAgent:
                          "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
                          "latency_ms": round(result.latency_ms, 1), "fallback_reason": result.fallback_reason,
                          "fallback_from": result.fallback_from})
-        intent = normalise_intent(result.intent)
+        intent = normalise_intent(ground_intent(result.intent, combined))
         s.pending.pop("clarify_text", None)
         s.state = "IDLE"
         if intent.loosen_request:

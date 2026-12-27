@@ -19,7 +19,7 @@ re-verified today, what changed, and the residual risks. Severity: Critical / Hi
 | Delivery address cannot be rewritten by catalogue text | hidden sim H11 | ✅ | ✅ |
 | Diet argument cannot loosen the profile | hidden sim H04 | ✅ | ✅ |
 | Allergen typed loosely (" Peanuts ") still blocks | hidden sim H03 | ✅ | ✅ |
-| Full test suite (incl. 17 security tests) | `scripts/test.ps1` | ✅ 299/299 | — |
+| Full test suite (incl. 17 security tests) | `scripts/test.ps1` | ✅ 305/305 | — |
 | Git history and working tree contain no secrets | regex scan of `git log -p --all` for Groq/Google/OpenAI keys, HMAC keys, credentialed DB URLs, private keys | ✅ only a fake fixture (`u:p%40ss@db.railway.internal`) in a unit test | — |
 | No `.env`, keys, dataset files, `node_modules` or `.venv` tracked | `git ls-files` | ✅ none | — |
 

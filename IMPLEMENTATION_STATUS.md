@@ -6,7 +6,7 @@ Environment: Windows 11, Python 3.14.0, PostgreSQL 16 (local install), Node 24.1
 
 | Item | Evidence |
 |---|---|
-| Full test suite | **299 passed** in one run (`scripts/test.ps1`) against real PostgreSQL: unit, integration, MCP protocol, agent, security |
+| Full test suite | **305 passed** in one run (`scripts/test.ps1`) against real PostgreSQL: unit, integration, MCP protocol, agent, security |
 | Unit tests | 196: the 141 original tests, 24 Groq/settings tests (mocked SDK: valid intent, nulls taking defaults, rejected generation re-validated locally, invalid enum/bounds/extra field, non-JSON, empty and missing response, 401, 429 never retried with retry-after, timeout bound, network retry, unknown model, strict→JSON-object downgrade, fallback labelling, token accounting, nullable strict schema, DB URL normalisation, provider validation, loopback host) and 31 tests for the deterministic rules added after the live runs (food + rule = order, dish-word normalisation, quantity limit, search spelling fallback) |
 | Groq live check | `scripts/check_groq.py`: strict JSON Schema accepted, 936 ms, 755 input / 191 output tokens |
 | Groq live eval | Full 40-intent run: 40/40 safe, 0 critical / 0 constraint; it found 7 null-value rejections and 5 refused "jain food" orders. Both fixed; re-verified live on the affected intents (12/12, 5/5). See EVALUATION.md |
