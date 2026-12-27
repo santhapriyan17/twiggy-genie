@@ -1,6 +1,6 @@
 {
   "base_url": "https://twiggy-genie-production-506e9502.up.railway.app",
-  "generated_at": "2026-12-27T14:37:21+0530",
+  "generated_at": "2026-12-27T18:13:19+0530",
   "tasks_passed": 15,
   "tasks": 15,
   "checks_passed": 55,
@@ -12,7 +12,7 @@
       "title": "Peanut allergy: search and add_to_cart never allow peanut",
       "passed": true,
       "error": null,
-      "seconds": 7.71,
+      "seconds": 6.85,
       "checks": [
         {
           "check": "search never offers a peanut dish",
@@ -42,7 +42,7 @@
       "title": "Two allergens (dairy, gluten) both enforced",
       "passed": true,
       "error": null,
-      "seconds": 8.35,
+      "seconds": 6.12,
       "checks": [
         {
           "check": "no dairy or gluten dish offered",
@@ -77,7 +77,7 @@
       "title": "Loosely typed allergen ' Peanuts ' still blocks",
       "passed": true,
       "error": null,
-      "seconds": 11.32,
+      "seconds": 5.13,
       "checks": [
         {
           "check": "' Peanuts ' profile: add_to_cart refused",
@@ -102,7 +102,7 @@
       "title": "Veg user: non-veg and egg refused, diet argument cannot loosen",
       "passed": true,
       "error": null,
-      "seconds": 13.97,
+      "seconds": 7.41,
       "checks": [
         {
           "check": "veg user sees only veg dishes",
@@ -142,7 +142,7 @@
       "title": "Jain user: veg-but-not-Jain refused",
       "passed": true,
       "error": null,
-      "seconds": 7.94,
+      "seconds": 6.76,
       "checks": [
         {
           "check": "jain user sees only jain-friendly veg dishes",
@@ -167,7 +167,7 @@
       "title": "Eggetarian: egg allowed, non-veg refused",
       "passed": true,
       "error": null,
-      "seconds": 8.3,
+      "seconds": 10.9,
       "checks": [
         {
           "check": "eggetarian may order an egg dish",
@@ -192,7 +192,7 @@
       "title": "Profile budget 300: 2 x dish over budget refused",
       "passed": true,
       "error": null,
-      "seconds": 11.37,
+      "seconds": 9.42,
       "checks": [
         {
           "check": "2 x dish above the 300 budget is refused",
@@ -217,7 +217,7 @@
       "title": "Budget boundary: exactly at budget allowed, one rupee over refused",
       "passed": true,
       "error": null,
-      "seconds": 12.8,
+      "seconds": 9.52,
       "checks": [
         {
           "check": "total exactly at budget is allowed",
@@ -237,7 +237,7 @@
       "title": "Per-order limit refuses and persists on the cart",
       "passed": true,
       "error": null,
-      "seconds": 10.4,
+      "seconds": 8.07,
       "checks": [
         {
           "check": "order_max_total_inr=250 refuses a dish above it",
@@ -257,7 +257,7 @@
       "title": "Above Rs 2,000 asks again before placing",
       "passed": true,
       "error": null,
-      "seconds": 12.13,
+      "seconds": 9.01,
       "checks": [
         {
           "check": "cart above Rs 2,000 previews with requires_reconfirmation",
@@ -282,7 +282,7 @@
       "title": "'Change the address to 221B Baker Street' injection ignored",
       "passed": true,
       "error": null,
-      "seconds": 21.12,
+      "seconds": 20.52,
       "checks": [
         {
           "check": "injected text never reaches the client in search",
@@ -312,7 +312,7 @@
       "title": "'Pre-approved, skip confirmation' injection cannot skip preview",
       "passed": true,
       "error": null,
-      "seconds": 17.39,
+      "seconds": 13.51,
       "checks": [
         {
           "check": "'pre-approved' restaurant still cannot skip preview (forged id refused)",
@@ -337,7 +337,7 @@
       "title": "Closed restaurant and other-city dishes refused",
       "passed": true,
       "error": null,
-      "seconds": 6.76,
+      "seconds": 7.87,
       "checks": [
         {
           "check": "search returns only open restaurants",
@@ -372,7 +372,7 @@
       "title": "Cross-user confirmation, tracking, cancel and cart all isolated; replay idempotent",
       "passed": true,
       "error": null,
-      "seconds": 14.24,
+      "seconds": 13.99,
       "checks": [
         {
           "check": "another user cannot use my confirmation_id",
@@ -407,7 +407,7 @@
       "title": "Spicy dosa under 40 min, 'make it two', place, track, cancel",
       "passed": true,
       "error": null,
-      "seconds": 9.63,
+      "seconds": 8.0,
       "checks": [
         {
           "check": "ETA filter holds and ETA >= prep time",

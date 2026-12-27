@@ -1,6 +1,6 @@
 {
   "base_url": "https://twiggy-genie-production-506e9502.up.railway.app",
-  "generated_at": "2026-12-27T14:37:23+0530",
+  "generated_at": "2026-12-27T18:13:21+0530",
   "duplicate_placement": {
     "concurrent_place_calls": 5,
     "succeeded": 5,
@@ -12,52 +12,52 @@
   "load": {
     "users": 5,
     "tool_calls": 35,
-    "wall_seconds": 15.28,
-    "calls_per_second": 2.3,
+    "wall_seconds": 6.42,
+    "calls_per_second": 5.4,
     "business_errors": [],
     "crashes": [],
     "per_tool_ms": {
       "search_restaurants": {
         "n": 5,
-        "p50": 1109.7,
-        "p95": 2828.8,
-        "max": 2828.8
+        "p50": 1226.4,
+        "p95": 1274.6,
+        "max": 1274.6
       },
       "get_menu": {
         "n": 5,
-        "p50": 559.3,
-        "p95": 1871.1,
-        "max": 1871.1
+        "p50": 552.7,
+        "p95": 638.6,
+        "max": 638.6
       },
       "add_to_cart": {
         "n": 5,
-        "p50": 653.5,
-        "p95": 1680.2,
-        "max": 1680.2
+        "p50": 617.4,
+        "p95": 626.7,
+        "max": 626.7
       },
       "preview_order": {
         "n": 5,
-        "p50": 1774.4,
-        "p95": 2815.1,
-        "max": 2815.1
+        "p50": 594.0,
+        "p95": 785.3,
+        "max": 785.3
       },
       "place_order": {
         "n": 5,
-        "p50": 1699.8,
-        "p95": 1861.3,
-        "max": 1861.3
+        "p50": 569.8,
+        "p95": 575.1,
+        "max": 575.1
       },
       "track_order": {
         "n": 5,
-        "p50": 525.0,
-        "p95": 564.3,
-        "max": 564.3
+        "p50": 660.0,
+        "p95": 827.5,
+        "max": 827.5
       },
       "cancel_order": {
         "n": 5,
-        "p50": 1248.1,
-        "p95": 1258.7,
-        "max": 1258.7
+        "p50": 526.5,
+        "p95": 1457.1,
+        "max": 1457.1
       }
     },
     "pass": true

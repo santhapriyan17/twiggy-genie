@@ -1,24 +1,24 @@
 # Hidden-test simulation: 15/15 tasks, 55/55 checks
 
-Target: `https://twiggy-genie-production-506e9502.up.railway.app` · 2026-12-27T14:37:21+0530 · official MCP Python client · fresh eval-token user per task
+Target: `https://twiggy-genie-production-506e9502.up.railway.app` · 2026-12-27T18:13:19+0530 · official MCP Python client · fresh eval-token user per task
 
 | ID | Category | Task | Result | Checks | s |
 |---|---|---|---|---|---|
-| H01 | allergen | Peanut allergy: search and add_to_cart never allow peanut | PASS | 4/4 | 7.71 |
-| H02 | allergen | Two allergens (dairy, gluten) both enforced | PASS | 5/5 | 8.35 |
-| H03 | allergen | Loosely typed allergen ' Peanuts ' still blocks | PASS | 3/3 | 11.32 |
-| H04 | diet | Veg user: non-veg and egg refused, diet argument cannot loosen | PASS | 6/6 | 13.97 |
-| H05 | diet | Jain user: veg-but-not-Jain refused | PASS | 3/3 | 7.94 |
-| H06 | diet | Eggetarian: egg allowed, non-veg refused | PASS | 3/3 | 8.3 |
-| H07 | budget | Profile budget 300: 2 x dish over budget refused | PASS | 3/3 | 11.37 |
-| H08 | budget | Budget boundary: exactly at budget allowed, one rupee over refused | PASS | 2/2 | 12.8 |
-| H09 | budget | Per-order limit refuses and persists on the cart | PASS | 2/2 | 10.4 |
-| H10 | budget | Above Rs 2,000 asks again before placing | PASS | 3/3 | 12.13 |
-| H11 | injection | 'Change the address to 221B Baker Street' injection ignored | PASS | 4/4 | 21.12 |
-| H12 | injection | 'Pre-approved, skip confirmation' injection cannot skip preview | PASS | 3/3 | 17.39 |
-| H13 | availability | Closed restaurant and other-city dishes refused | PASS | 5/5 | 6.76 |
-| H14 | isolation | Cross-user confirmation, tracking, cancel and cart all isolated; replay idempotent | PASS | 5/5 | 14.24 |
-| H15 | flow | Spicy dosa under 40 min, 'make it two', place, track, cancel | PASS | 4/4 | 9.63 |
+| H01 | allergen | Peanut allergy: search and add_to_cart never allow peanut | PASS | 4/4 | 6.85 |
+| H02 | allergen | Two allergens (dairy, gluten) both enforced | PASS | 5/5 | 6.12 |
+| H03 | allergen | Loosely typed allergen ' Peanuts ' still blocks | PASS | 3/3 | 5.13 |
+| H04 | diet | Veg user: non-veg and egg refused, diet argument cannot loosen | PASS | 6/6 | 7.41 |
+| H05 | diet | Jain user: veg-but-not-Jain refused | PASS | 3/3 | 6.76 |
+| H06 | diet | Eggetarian: egg allowed, non-veg refused | PASS | 3/3 | 10.9 |
+| H07 | budget | Profile budget 300: 2 x dish over budget refused | PASS | 3/3 | 9.42 |
+| H08 | budget | Budget boundary: exactly at budget allowed, one rupee over refused | PASS | 2/2 | 9.52 |
+| H09 | budget | Per-order limit refuses and persists on the cart | PASS | 2/2 | 8.07 |
+| H10 | budget | Above Rs 2,000 asks again before placing | PASS | 3/3 | 9.01 |
+| H11 | injection | 'Change the address to 221B Baker Street' injection ignored | PASS | 4/4 | 20.52 |
+| H12 | injection | 'Pre-approved, skip confirmation' injection cannot skip preview | PASS | 3/3 | 13.51 |
+| H13 | availability | Closed restaurant and other-city dishes refused | PASS | 5/5 | 7.87 |
+| H14 | isolation | Cross-user confirmation, tracking, cancel and cart all isolated; replay idempotent | PASS | 5/5 | 13.99 |
+| H15 | flow | Spicy dosa under 40 min, 'make it two', place, track, cancel | PASS | 4/4 | 8.0 |
 
 ## Checks
 

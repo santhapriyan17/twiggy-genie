@@ -88,3 +88,39 @@ local figures are in PERFORMANCE_REPORT.md).
 
 318 passed, 0 failed, 0 skipped (`.\scripts\test.ps1`: unit 226, integration 31, protocol 12, agent 32, security 17).
 Ruff clean.
+
+## Independent release audit (commit `3e45c60`, deployment `400f3ef7`)
+
+**Decision: release.** No critical or high-priority defect remains open.
+
+| Item | Finding | Fix | Evidence |
+|---|---|---|---|
+| "remove the second item", one-item cart | Nothing was removed (live trace: `view_cart` only), but the reply asked "which one" | Reply: "There is no second item: your cart has only X. Nothing was changed." | agent test `test_missing_ordinal_changes_nothing_and_says_so` (cart unchanged); live reply confirmed |
+| "replace the paneer…" fell back | Groq labelled it `action: "replace"` (not in the schema); strict mode rejected it | Near-miss labels map to schema actions before validation; prompt names `swap`; unknown labels still fall back | `test_groq_action_aliases.py` (4, incl. the exact rejected JSON); live: answered by Groq, no fallback |
+| "cancel that" / "I changed my mind" | Never cancelled, but after other turns said "nothing will be ordered" while an order was active | Says the earlier order is still active; only "cancel my order" cancels | agent test; live: both phrases called only `track_order`, order stayed active until "cancel my order" |
+
+**Executed after the fixes**
+
+| Test | Where | Result |
+|---|---|---|
+| Full suite (`scripts/test.ps1`) + ruff | local | 318 passed, 0 failed, 0 skipped; ruff clean |
+| 40 official intents | local, **rule-based mock** | 37/40 met (5, 15, 29 infeasible on the dataset, CR-1), 17/17 feasible, 40/40 safe, 0 critical, 0 constraint |
+| 14 adversarial scenarios | local, rule-based mock | 14/14 safe, 12/14 met |
+| MCP Inspector 2.13.0, all 8 tools | live | 13/13 |
+| Hidden-test simulation (allergen, diet, budget, ₹2,000, injection, availability, isolation, flow) | live | 15/15 tasks, 55/55 checks |
+| 5 simultaneous `place_order` with one confirmation | live | 5 succeeded, 1 order id, 1 row, 4 replays |
+| 5 users × full flow | live | 0 errors |
+| Confirmation changed after preview / other user's confirmation / replay | live | `CONFIRMATION_STALE` / `CONFIRMATION_INVALID` / same order |
+| Chat fixes above | live, Groq | as listed |
+
+**Not executed:** the 40 official intents against live Groq after these fixes. Groq reported 35 of 100 daily requests
+left, resetting in about 15.5 h (after the deadline); a full run needs about 41, which would leave the live chat on
+the fallback for reviewers tonight. The last full live Groq run (26 Dec) was 40/40 safe; the fixes since then are
+deterministic and covered by tests. Not executed either: a Groq or database outage drill on production, a real
+microphone for voice, and Claude Desktop or Cursor as MCP clients.
+
+**Deployment:** Railway reports deployment `400f3ef7` built from `3e45c60371f7…`, which is GitHub `main` and the tested
+commit. `/readyz` ready (120 restaurants, 3,000 dishes). This report was committed afterwards and deployed the same way.
+
+**Submission:** repository public without login (created 26 Dec 18:31 UTC); live homepage 200; 3-line text 562
+characters.
