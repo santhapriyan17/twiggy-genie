@@ -68,6 +68,16 @@ def strict_schema() -> dict[str, Any]:
     return clean(copy.deepcopy(Intent.model_json_schema()))
 
 
+# Near-miss action labels mapped to the schema's names before validation (measured 27 Dec: gpt-oss-20b answered
+# "replace the paneer with something less spicy" with action "replace", which strict mode rejected, so a correct
+# reading fell back to the rule-based extractor). Only the label changes; every handler still runs its own checks,
+# and any other unknown label still fails validation and falls back as before.
+ACTION_ALIASES = {"replace": "swap", "substitute": "swap", "exchange": "swap", "change_item": "swap",
+                  "add": "order", "add_to_cart": "order", "search": "order", "delete": "remove",
+                  "remove_item": "remove", "update_quantity": "set_quantity", "change_quantity": "set_quantity",
+                  "view_cart": "show_cart", "cart": "show_cart", "track": "track_order", "status": "track_order"}
+
+
 def parse_intent(content: str | None) -> Intent:
     """Validate the model's JSON against the full Intent model. Null values mean 'not set' and take the default."""
     if not content:
@@ -76,6 +86,8 @@ def parse_intent(content: str | None) -> Intent:
         data = json.loads(content)
         if isinstance(data, dict):
             data = {k: v for k, v in data.items() if v is not None}
+            if isinstance(data.get("action"), str):
+                data["action"] = ACTION_ALIASES.get(data["action"].strip().lower(), data["action"])
         return Intent.model_validate(data)
     except (ValueError, ValidationError) as exc:  # json.JSONDecodeError is a ValueError
         raise LLMError("Groq output did not match the intent schema", "invalid_output") from exc

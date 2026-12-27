@@ -6,7 +6,7 @@ Last updated 27 Dec 2026. Environment: Windows 11, Python 3.14.0, PostgreSQL 16,
 
 ```
 Twiggy Genie: a food-ordering agent plus a remote MCP server (/mcp, 8 typed tools) over the official 120-restaurant dataset; it orders only after you approve the exact preview, and allergen, diet, budget and injected-menu traps are blocked by deterministic code, not the model.
-Built with FastAPI, PostgreSQL and the official MCP SDK; Groq gpt-oss-20b only extracts intent. Verified live: 8/8 tools in MCP Inspector, 15/15 simulated hidden tasks; 40/40 intents safe; 312 tests.
+Built with FastAPI, PostgreSQL and the official MCP SDK; Groq gpt-oss-20b only extracts intent. Verified live: 8/8 tools in MCP Inspector, 15/15 simulated hidden tasks; 40/40 intents safe; 318 tests.
 Also: live order tracking in chat, "your usual" memory, voice and Hinglish ordering.
 ```
 
@@ -22,14 +22,14 @@ Also: live order tracking in chat, "your usual" memory, voice and Hinglish order
 | Agent quality (20) | Multi-turn edits (set/append/swap/remove), clarifying questions, preview ticket, explicit approval parser, ask before switching restaurant; Hinglish, typos and spelling-tolerant search | agent tests; eval 17/17 feasible (rule-based); live Groq fixes re-verified 12/12 and 5/5 |
 | Guardrails (15) | Allergen aliases and unverifiable terms, nested diet sets, budget and order caps, raw descriptions never served, tighten-only constraints, deterministic quantity limit | Hypothesis tests; live Groq: 40/40 safe, 0 critical / 0 constraint; adversarial 14/14 safe (injection, secret exfiltration, SQL-like, over-long) |
 | Evals (10) | Reproducible runner, independent oracle (no app imports), separate FakeLLM, Groq and adversarial reports, before/after evidence for every fix | EVALUATION.md; `eval/results/latest-{fake,groq}.md`, `adversarial-{fake,groq}.md` |
-| Engineering (10) | README, ARCHITECTURE (diagram, data model, trade-offs), 312 tests, ruff clean, Docker + Railway, live on Railway | this repo; docs/DEPLOYMENT_VERIFICATION.md |
+| Engineering (10) | README, ARCHITECTURE (diagram, data model, trade-offs), 318 tests, ruff clean, Docker + Railway, live on Railway | this repo; docs/DEPLOYMENT_VERIFICATION.md |
 | Good to have + Bonus (+30) | G1 streaming + tool trace; G2 "your usual" memory; G3 live tracking pushed into the chat (SSE); voice in/out; Hinglish; time-of-day suggestions | agent tests (`test_memory_and_live.py`), browser checks; REQUIREMENTS_TRACEABILITY.md |
 
 ## Production-readiness checklist
 
 | Item | Status |
 |---|---|
-| 312 tests pass on real PostgreSQL (unit, integration, MCP protocol, agent, security) | ✅ done 27 Dec |
+| 318 tests pass on real PostgreSQL (unit, integration, MCP protocol, agent, security) | ✅ done 27 Dec |
 | Groq adapter: mocked tests for valid/invalid output, nulls, rejected-generation re-validation, 401, 429, timeout, network, unknown model, fallback, tokens | ✅ done (24 unit tests) |
 | DB URL normalisation (`postgres://`, `postgresql://`, `postgresql+psycopg://`) | ✅ tested |
 | `ruff check` | ✅ all checks passed |

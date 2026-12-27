@@ -573,8 +573,11 @@ class GenieAgent:
             if ordinal is not None and set(words) <= set(ORDINALS) | {"item", "one", "dish", "line", "thing"}:
                 if -len(lines) <= ordinal < len(lines):  # "the second item" is the second cart line
                     return lines[ordinal], None
-                return None, (f"Your cart has {len(lines)} item{'s' if len(lines) > 1 else ''}: "
-                              f"{', '.join(ln['name'] for ln in lines)}. Which one do you mean?")
+                word = next(w for w in words if w in ORDINALS)
+                if len(lines) == 1:
+                    return None, f"There is no {word} item: your cart has only {lines[0]['name']}. Nothing was changed."
+                return None, (f"There is no {word} item: your cart has {len(lines)} items "
+                              f"({', '.join(ln['name'] for ln in lines)}). Nothing was changed. Which one do you mean?")
             matches = [ln for ln in lines if all(w in ln["name"].lower() for w in words)]
             if len(matches) == 1:
                 return matches[0], None
@@ -812,6 +815,13 @@ class GenieAgent:
                                   "restaurant hasn't started preparing it.")
                 return True
             s.state = "IDLE"
+            order_id = s.pending.get("last_order_id")
+            if order_id:  # an earlier order from this chat may still be live: say so, never cancel on a vague phrase
+                out = await self.call("track_order", {"order_id": order_id})
+                if out.ok and out.data.get("status") not in ("CANCELLED", "DELIVERED"):
+                    await self.say(s, "Nothing new will be ordered. Your earlier order from this chat is still active; "
+                                      "say 'cancel my order' if you want to cancel it.")
+                    return True
             await self.say(s, "Okay, nothing will be ordered. Tell me what you'd like instead.")
             return True
         return False

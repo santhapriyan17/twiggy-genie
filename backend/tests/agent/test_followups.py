@@ -90,6 +90,29 @@ def test_ordinals_pick_cart_lines_by_position(server):
     assert line is None and "2 items" in question
 
 
+def test_missing_ordinal_changes_nothing_and_says_so(server):
+    tok = new_token(server, city="Delhi")
+    g = Genie(server, tok)
+    g.say("2 butter chicken")
+    t = g.say("remove the second item")
+    assert "add_to_cart" not in t.tool_names
+    assert "no second item" in t.text.lower() and "nothing was changed" in t.text.lower()
+    cart = httpx.get(f"{server}/api/cart", headers={"Authorization": f"Bearer {tok}"}).json()
+    assert [ln["quantity"] for ln in cart["lines"]] == [2]
+
+
+def test_vague_cancel_after_other_turns_never_cancels_and_says_the_order_is_active(server):
+    tok = new_token(server, city="Delhi")
+    g = Genie(server, tok)
+    g.say("2 butter chicken")
+    assert g.say("yes").state == "PLACED"
+    g.say("track my order")  # the session leaves PLACED
+    for text in ("cancel that", "I changed my mind"):
+        t = g.say(text)
+        assert "cancel_order" not in t.tool_names and "still active" in t.text.lower(), text
+    assert _orders(server, tok)[0]["status"] != "CANCELLED"
+
+
 def test_jain_friendly_is_a_diet_not_a_dish(server):
     tok = new_token(server, diet="jain", city="Mumbai")
     t = Genie(server, tok).say("Can I get something Jain-friendly?")

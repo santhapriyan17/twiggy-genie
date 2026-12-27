@@ -86,5 +86,5 @@ local figures are in PERFORMANCE_REPORT.md).
 
 ## Tests
 
-312 passed, 0 failed, 0 skipped (`.\scripts\test.ps1`: unit 222, integration 31, protocol 12, agent 30, security 17).
+318 passed, 0 failed, 0 skipped (`.\scripts\test.ps1`: unit 226, integration 31, protocol 12, agent 32, security 17).
 Ruff clean.
