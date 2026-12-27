@@ -110,7 +110,7 @@ If the model fails, times out or hits the free-tier quota, the turn falls back t
 
 ## AI usage log
 
-Genie uses an LLM **only** to turn chat text into a strict, Pydantic-validated `Intent`. It never sees tokens, confirmation IDs, profiles or full addresses. It never calls tools, and it never authorises anything. I designed the architecture, safety rules and edge cases and tested the live app; an AI coding assistant (Claude, via Claude Code) wrote most of the code, tests and docs under my direction, roughly a 40/60 split. Details are in [AI_USAGE.md](AI_USAGE.md).
+Genie uses an LLM **only** to turn chat text into a strict, Pydantic-validated `Intent`. It never sees tokens, confirmation IDs, profiles or full addresses. It never calls tools, and it never authorises anything. I built this together with an AI coding assistant (Claude, via Claude Code), roughly 50/50: I designed the architecture, the safety rules and the edge cases and tested the live app, and the assistant did much of the coding, testing and documentation under my direction. The full story is in [AI_USAGE.md](AI_USAGE.md).
 
 ## Documentation
 

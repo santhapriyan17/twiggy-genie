@@ -24,24 +24,15 @@
 
 ## In building the project
 
-This was a collaboration between me and an AI coding assistant, Claude (Anthropic), used through Claude Code. A fair split is roughly **40% my work and 60% AI-assisted work**.
+I built Twiggy Genie together with an AI coding assistant, Claude (Anthropic), through Claude Code. Honestly, it was close to a 50/50 partnership: I decided what to build and how it should behave, and the assistant did much of the hands-on coding.
 
-**What I did**
-- Defined the product and the architecture: a remote MCP server with the eight required tools, a Genie agent on top of the same tools, and every safety rule enforced in code rather than in the prompt.
-- Made the main design calls: confirmation IDs that are bound to the exact cart and used once, the ₹2,000 second confirmation, the profile budget as a hard limit, Groq `openai/gpt-oss-20b` as the model after trying Gemini, and Railway with PostgreSQL for hosting.
-- Set the priorities and the quality bar: correctness and safety first, no result claimed without a real run, and evaluation against the live deployment, not only local mocks.
-- Specified the edge cases to cover (allergen traps, injected restaurant descriptions, budget boundaries, cross-user access, duplicate orders, Hinglish and typos) and asked for adversarial and hidden-test style checks.
-- Tested the live app myself and reported what broke. For example, I found that a plain "hi" was refused after an earlier allergy request, which led to the fix that grounds the model's output in the current message.
-- Set up GitHub, Railway and the API keys myself, and decided when to push and deploy.
+**My part.** I designed the overall architecture: one remote MCP server with the eight required tools, the Genie agent sitting on top of those same tools, and every safety rule enforced in code instead of trusting the model. I made the key decisions along the way, such as confirmation IDs tied to the exact cart and usable once, a second "yes" above ₹2,000, the budget as a hard limit, moving from Gemini to Groq's `openai/gpt-oss-20b`, and hosting on Railway with PostgreSQL. I set the priorities (safety and correctness before features), listed the edge cases I wanted covered (allergen traps, injected restaurant descriptions, budget limits, cross-user access, duplicate orders, Hinglish and typos), and insisted that nothing be claimed without a real test against the live deployment. I tested the live app myself and fed back what broke. One example: I noticed a simple "hi" was being refused after an earlier allergy request, which led to the fix that makes the model read only the current message. I also set up GitHub, Railway and the API keys, and decided when to push and deploy.
 
-**What the AI assistant did**
-- Wrote most of the code, the tests, the evaluation harness and the documentation, following my direction.
-- Ran the test suites, the live evaluations and the MCP Inspector checks. It diagnosed failures from the raw model output and fixed them with regression tests.
-- Audited the dataset and drafted the architecture documents for my review.
+**The assistant's part.** It wrote most of the code, tests, evaluation scripts and documentation from my direction, ran the test suites and the live checks, traced failures back to their cause, and fixed them with regression tests. It also audited the dataset and drafted documents for me to review.
 
-**How I worked with it.** I reviewed the design and the results at each step, and I can explain how the system works and why it is built this way. I understand the architecture and the safety rules well; some low-level implementation details I understand at a higher level rather than line by line.
+**How we worked.** I reviewed each step and the results before moving on. I understand how the system fits together and why each design choice was made, and I can walk through the safety rules and the ordering flow. Some low-level implementation details I know at a higher level rather than line by line.
 
-**Rules we followed**
+**Ground rules we kept**
 - No result is reported unless it was actually run. Anything not run is marked as such, with the exact command.
 - The evaluation oracle is independent of the application code (an AST test enforces this) and recomputes everything from the raw dataset.
 - No secrets are in the repository. Keys live only in `.env` (git-ignored) or Railway variables.
