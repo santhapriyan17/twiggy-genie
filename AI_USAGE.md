@@ -24,17 +24,24 @@
 
 ## In building the project
 
-The team used Claude (Anthropic) through Claude Code as an AI pair-engineer, under the team's direction. Claude:
-- audited the dataset
-- drafted the architecture documents
-- wrote the code, tests, evaluation harness and documentation
-- ran the tests and the evaluation
+This was a collaboration between me and an AI coding assistant, Claude (Anthropic), used through Claude Code. A fair split is roughly **40% my work and 60% AI-assisted work**.
 
-In the final rounds Claude worked in the team's Windows checkout. It added the session lease, the independent oracle, the dataset re-audit, the agent and UI fixes, the Windows scripts, the Groq adapter with its circuit breaker, Railway URL handling and the demo logins. It verified each change against a local PostgreSQL. With the team's Groq key it ran the live eval and a 14-scenario adversarial set. It diagnosed each failure from the raw model output (null values, inconsistent action labels, a crash on "order 500 dosas"), fixed them in deterministic code with tests, and re-ran the affected cases live.
+**What I did**
+- Defined the product and the architecture: a remote MCP server with the eight required tools, a Genie agent on top of the same tools, and every safety rule enforced in code rather than in the prompt.
+- Made the main design calls: confirmation IDs that are bound to the exact cart and used once, the ₹2,000 second confirmation, the profile budget as a hard limit, Groq `openai/gpt-oss-20b` as the model after trying Gemini, and Railway with PostgreSQL for hosting.
+- Set the priorities and the quality bar: correctness and safety first, no result claimed without a real run, and evaluation against the live deployment, not only local mocks.
+- Specified the edge cases to cover (allergen traps, injected restaurant descriptions, budget boundaries, cross-user access, duplicate orders, Hinglish and typos) and asked for adversarial and hidden-test style checks.
+- Tested the live app myself and reported what broke. For example, I found that a plain "hi" was refused after an earlier allergy request, which led to the fix that grounds the model's output in the current message.
+- Set up GitHub, Railway and the API keys myself, and decided when to push and deploy.
 
-The team set the requirements and the provider choice (Groq, `openai/gpt-oss-20b`), and reviewed the work.
+**What the AI assistant did**
+- Wrote most of the code, the tests, the evaluation harness and the documentation, following my direction.
+- Ran the test suites, the live evaluations and the MCP Inspector checks. It diagnosed failures from the raw model output and fixed them with regression tests.
+- Audited the dataset and drafted the architecture documents for my review.
 
-Rules followed during the build:
-- No result is reported unless it was executed. Anything not run is marked as such, with the exact command.
+**How I worked with it.** I reviewed the design and the results at each step, and I can explain how the system works and why it is built this way. I understand the architecture and the safety rules well; some low-level implementation details I understand at a higher level rather than line by line.
+
+**Rules we followed**
+- No result is reported unless it was actually run. Anything not run is marked as such, with the exact command.
 - The evaluation oracle is independent of the application code (an AST test enforces this) and recomputes everything from the raw dataset.
 - No secrets are in the repository. Keys live only in `.env` (git-ignored) or Railway variables.
