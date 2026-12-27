@@ -1,4 +1,4 @@
-﻿# Implementation status
+# Implementation status
 
 Environment: Windows 11, Python 3.14.0, PostgreSQL 16 (local install), Node 24.11.1, `mcp` SDK 2.4.1, `groq` SDK 1.7.0. Last updated 27 Dec 2026. **Deployed** on Railway: https://twiggy-genie-production-506e9502.up.railway.app (checks in docs/DEPLOYMENT_VERIFICATION.md).
 

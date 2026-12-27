@@ -47,8 +47,8 @@ from 27 Dec 2026: **local** = this machine against PostgreSQL 16; **live** = htt
 | ID | Requirement | Implementation | Test / evidence | Result |
 |---|---|---|---|---|
 | G1 | Streaming replies with a readable tool-call trace | SSE `message_delta` + `trace` events (`app/genie/routes.py`); "What Genie did" panel | agent tests; browser | ✅ |
-| G2 | Preference memory from past orders ("your usual from Meghana's?") | `app/genie/memory.py`, `GET /api/genie/usual`, "Your usual from …?" chip, deterministic "my usual" | `test_memory_and_live.py` (4 tests), `test_memory.py`; browser | ✅ local (new; live after deploy) |
-| G3 | Live order tracking pushed into the chat (SSE or WebSocket) | `GET /api/orders/{id}/events` (SSE); OrderCard progress bar and chat messages | `test_live_tracking_pushes_the_change`, `test_live_tracking_is_private`; browser | ✅ local (new; live after deploy) |
+| G2 | Preference memory from past orders ("your usual from Meghana's?") | `app/genie/memory.py`, `GET /api/genie/usual`, "Your usual from …?" chip, deterministic "my usual" | `test_memory_and_live.py` (4 tests), `test_memory.py`; browser | ✅ local + live (browser, 27 Dec) |
+| G3 | Live order tracking pushed into the chat (SSE or WebSocket) | `GET /api/orders/{id}/events` (SSE); OrderCard progress bar and chat messages | `test_live_tracking_pushes_the_change`, `test_live_tracking_is_private`; browser | ✅ local + live (browser, 27 Dec) |
 
 ## Bonus
 

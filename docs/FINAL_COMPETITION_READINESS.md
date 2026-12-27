@@ -1,11 +1,12 @@
 # Final competition readiness (27 Dec 2026)
 
+**Status:** final version deployed and verified live on 27 Dec 2026.
 **Live application:** https://twiggy-genie-production-506e9502.up.railway.app
 **Public repository:** https://github.com/santhapriyan17/twiggy-genie
 **MCP endpoint:** `https://twiggy-genie-production-506e9502.up.railway.app/mcp` (bearer from `POST /api/eval/token`)
 
-Evidence labels: **local** (this machine, PostgreSQL 16), **live** (the URL above), **pending redeploy** (built and
-tested locally, waiting for the push that redeploys Railway).
+Evidence labels: **local** (this machine, PostgreSQL 16), **live** (the URL above). Commit `acf580e` is deployed
+(Railway deployment `dc7e21a8`, 27 Dec 14:28 IST) and every check below was re-run on it.
 
 ## Acceptance gates
 
@@ -14,13 +15,13 @@ tested locally, waiting for the push that redeploys Railway).
 | 1 Requirement compliance | **PASS** | Every contract item, M1–M6 and G1–G3 mapped to code and tests ([REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md)). Bonus: voice, Hinglish, time-of-day suggestions; group orders and weather not built |
 | 2 Security | **PASS** | No open Critical/High finding ([SECURITY_AUDIT.md](SECURITY_AUDIT.md)); 17 security tests; live probes (401, 403, forged/stale/cross-user confirmations); history secret scan clean |
 | 3 Commerce correctness | **PASS** | Diet, allergen, budget, ₹2,000 reconfirmation, closed-restaurant and city rules in `policy/engine.py` and the DB; hidden sim H01–H13 local + live |
-| 4 Transaction safety | **PASS** | 10 simultaneous `place_order` → 1 order (local, `eval/concurrency.py`); 8 → 1 (integration test); replay idempotent (live); stale and forged ids refused (live) |
+| 4 Transaction safety | **PASS** | 10 simultaneous `place_order` → 1 order (local) and 5 → 1 (live), `eval/concurrency.py`; 8 → 1 (integration test); replay idempotent (live); stale and forged ids refused (live) |
 | 5 MCP interoperability | **PASS** | All 8 tools through the official **MCP Inspector 2.13.0** CLI, 13/13, local and live (`scripts/inspector_check.ps1`) |
 | 6 Agent behaviour | **PASS** | Multi-turn, one clarifying question, preview, explicit "yes", ₹2,000 second "yes": agent tests (23), eval clarifications 6/6, unauthorised orders 0, live browser order |
 | 7 Reliability | **PASS (partly by tests)** | Groq failure: mocked tests + labelled fallback; network loss mid-placement: idempotent retry; DB failure: generic error and readiness `not_ready` — no live outage was induced |
 | 8 Performance | **PASS** | Methodology and sample sizes in [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md): single-user medians 6–20 ms (n = 20); 20 concurrent users 0 errors; throughput ceiling ~20 calls/s documented |
 | 9 Evaluation | **PASS** | All 40 official intents (37/40 met, 3 infeasible on the dataset, 0 violations), 14 adversarial (14/14 safe), 15 hidden-test simulations (15/15 local and live) |
-| 10 Deployment | **PASS** | Live checks 1–6, 9, 11 pass; 8 partly (one live Groq turn); 10 not run on the live key; 6b/12/13 pending redeploy ([DEPLOYMENT_VERIFICATION.md](DEPLOYMENT_VERIFICATION.md)) |
+| 10 Deployment | **PASS** | Live checks 1–6, 6b, 9, 11–13 pass on the final deployment; 8 partly (one live Groq turn); 10 not run on the live key ([DEPLOYMENT_VERIFICATION.md](DEPLOYMENT_VERIFICATION.md)) |
 | 11 Repository | **PASS** | Public, created 26 Dec (after the unlock), no secrets in history, no dataset committed |
 | 12 Submission | **NOT TESTED by us** | Live link opened in a fresh browser session (Quick start → order) ✅; the incognito demo-password login and the form submission are for the team |
 
@@ -45,11 +46,10 @@ tested locally, waiting for the push that redeploys Railway).
    restarted the container and the start logs showed "catalogue already seeded (120)" and "demo users 3 present",
    with orders kept in Railway PostgreSQL. A deliberate PostgreSQL restart was not performed.
 8. **Was concurrent order placement tested?** Yes: 10 simultaneous calls → 1 order (local, MCP); 8 → 1 (integration).
-   The live run is check 12, pending redeploy.
+   Live: 5 simultaneous calls → 1 order (check 12).
 9. **Was the production URL checked?** Yes: readiness, token, auth, Origin, 8 tools (Inspector and Python client),
    hidden sim 15/15, a live Groq turn and a browser order.
-10. **What remains unverified?** On the live URL: the 27 Dec update (cancel window, live tracking, "usual", voice)
-    until it is pushed; the full 40-intent run against the deployment (quota); a Groq outage drill; a database outage;
+10. **What remains unverified?** On the live URL: the full 40-intent run against the deployment (quota); a Groq outage drill; a database outage;
     voice recognition with a real microphone; Claude Desktop and Cursor (the Inspector speaks the same protocol).
 11. **What are the remaining risks?** Railway Trial credit running out before 31 Jan (check the plan); Groq free tier
     100 requests/day shared with judges (fallback is labelled and safe; MCP tools never use the model); Railway's

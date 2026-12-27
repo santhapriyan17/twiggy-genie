@@ -1,4 +1,4 @@
-﻿# Testing
+# Testing
 
 ## Layout (`backend/tests`, 299 tests)
 

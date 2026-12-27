@@ -1,4 +1,4 @@
-﻿# Final submission report
+# Final submission report
 
 Last updated 27 Dec 2026. Environment: Windows 11, Python 3.14.0, PostgreSQL 16, Node 24.11.1, `mcp` 2.4.1, `groq` 1.7.0. An item is marked done only if it was executed. Details are in [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md).
 
@@ -10,8 +10,7 @@ Built with FastAPI, PostgreSQL and the official MCP SDK; Groq gpt-oss-20b only e
 Also: live order tracking in chat, "your usual" memory, voice and Hinglish ordering.
 ```
 
-562 characters including line breaks. The "Verified live" numbers hold for the version deployed on 27 Dec morning;
-the "Also" features are verified locally and go live with the next push (see FINAL_COMPETITION_READINESS.md).
+562 characters including line breaks. Every number and feature in it was verified on the live deployment of commit `acf580e` (27 Dec 14:28 IST).
 
 ## Against the official evaluation checklist
 

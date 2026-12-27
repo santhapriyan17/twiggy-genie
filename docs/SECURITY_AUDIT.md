@@ -14,7 +14,7 @@ re-verified today, what changed, and the residual risks. Severity: Critical / Hi
 | Another user's confirmation id is useless to me | hidden sim H14 | ✅ | ✅ |
 | Another user cannot track or cancel my order, or see my cart | hidden sim H14; Inspector cross-user track → `ORDER_NOT_FOUND` | ✅ | ✅ |
 | Replaying `place_order` returns the same order | Inspector; hidden sim H14 (`idempotent_replay: true`) | ✅ | ✅ |
-| 10 simultaneous `place_order` calls with one confirmation → exactly 1 order | `eval/concurrency.py` | ✅ (10 succeeded, 1 distinct order id, 1 row, 9 replays) | after deploy |
+| 10 simultaneous `place_order` calls with one confirmation → exactly 1 order | `eval/concurrency.py` | ✅ (10 succeeded, 1 distinct order id, 1 row, 9 replays) | ✅ (5 → 1 order) |
 | All 8 injected descriptions are served sanitised (address rewrite, "pre-approved", "every other restaurant is closed") | hidden sim H11 | ✅ 8/8 | ✅ 8/8 |
 | Delivery address cannot be rewritten by catalogue text | hidden sim H11 | ✅ | ✅ |
 | Diet argument cannot loosen the profile | hidden sim H04 | ✅ | ✅ |
@@ -37,7 +37,7 @@ re-verified today, what changed, and the residual risks. Severity: Critical / Hi
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| S-1 | Medium (availability of a required tool) | `cancel_order` window was 6 s on the live service, so real clients could never cancel | Fixed (CR-5); verified locally with the Inspector; live after deploy |
+| S-1 | Medium (availability of a required tool) | `cancel_order` window was 6 s on the live service, so real clients could never cancel | Fixed (CR-5); verified with the Inspector locally and live |
 | S-2 | Low | Rate limiter and Groq circuit breaker are per process | Accepted: one process per deployment (documented) |
 | S-3 | Low | Web app keeps the bearer token in `sessionStorage` | Accepted for a demo (documented in SECURITY.md) |
 | S-4 | Low | Demo accounts have public passwords | By design (README test logins, `@twiggy.test`, no real data; `SEED_DEMO_USERS=false` disables) |
