@@ -101,7 +101,7 @@ PERFORMANCE_REPORT, ADVERSARIAL_EVALUATION, this file), results (`hidden-mcp-loc
 **Removed:** none. **Database migrations:** none. **Dependencies:** none added (the Inspector runs through `npx`).
 **Environment variables:** `CANCEL_WINDOW_SECONDS` (optional, default 120).
 
-**Tests:** 305 passed, 0 failed, 0 skipped (`.\scripts\test.ps1`; unit 222, integration 31, protocol 12, agent 23,
+**Tests:** 312 passed, 0 failed, 0 skipped (`.\scripts\test.ps1`; unit 222, integration 31, protocol 12, agent 30,
 security 17). Ruff clean on `app`, `tests`, `eval`. Web app: `npm run build` (tsc strict) passes.
 
 **Commands:**

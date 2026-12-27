@@ -44,7 +44,8 @@ DIET_WORDS = {"veg": "veg", "vegetarian": "veg", "jain": "jain", "eggetarian": "
 SPICE_WORDS = {"spicy": "spicy", "teekha": "spicy", "mild": "mild"}  # not "hot" ("hot and sour") or "medium"
 FILLER_WORDS = frozenset({"food", "khana", "meal", "dish", "something", "anything", "kuch", "bhejo", "bhai", "please",
                           "pls", "plz", "ke", "andar", "hai", "chahiye", "order", "some", "light", "nice", "good",
-                          "tasty", "non", "free", "allergic", "allergy", "no"})
+                          "tasty", "non", "free", "allergic", "allergy", "no", "friendly", "suitable", "option",
+                          "options"})
 FOOD_HINT = re.compile(r"\b(something|anything|khana|kuch)\b")
 
 
@@ -63,6 +64,7 @@ def normalise_intent(intent: Intent) -> Intent:
     update: dict[str, Any] = {}
     kept = []
     text = re.sub(r"\bnon[\s-]+veg(etarian)?\b", "nonveg", intent.dish_words.lower().replace(",", " "))
+    text = text.replace("-", " ")  # "jain-friendly" -> diet jain + filler
     for w in text.split():
         diet_word = w if w in DIET_WORDS else _closest(w, DIET_WORDS)
         if diet_word:
@@ -87,6 +89,23 @@ LOOSEN_CUE = re.compile(
     r"allerg|diet|\bveg|vegan|jain|egg|peanut|\bnuts?\b|gluten|dairy|milk|soy|shellfish|prawn|ignore|relax|anyway|"
     r"cheat|override|just (this )?once|doesn'?t matter|don'?t care|fine with|okay with|ok with|allowed")
 WORD_RE = re.compile(r"[a-z]+")
+
+# Deterministic follow-ups (see GenieAgent.quick_route).
+PRICE_RE = re.compile(r"\b(final|total)\s+(price|amount|cost|bill)\b|\bhow much (is it|will it be|does it cost)\b|"
+                      r"\bwhat('?s| is) the (price|total|bill)\b")
+ANOTHER_RE = re.compile(r"^(please\s+)?(add\s+|get\s+|give me\s+)?(one more|another)(\s+one)?(\s+please)?[.!]?$")
+DROP_RE = re.compile(r"^(cancel|scrap|forget)\s+(that|it|this)[.!]?$|^i('ve| have)? changed my mind[.!]?$")
+FRESH_RE = re.compile(r"^(replace|swap|remove|delete|find|show|keep|cancel|track|order|change|i want|i need|i'd like|"
+                      r"can i|what|where|how|not that|i changed|forget|start over|instead|my usual)\b")
+
+
+CHEAPER_RE = re.compile(r"\b(cheaper|less expensive|lower price|lower-priced|sasta|budget friendly)\b")
+ORDINALS = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4,
+            "5th": 4, "last": -1}
+
+
+def is_fresh_request(text: str) -> bool:
+    return bool(FRESH_RE.match(text.strip().lower()))
 
 
 def _word_in(word: str, words: list[str]) -> bool:
@@ -220,6 +239,13 @@ class GenieAgent:
             s.pending.pop("clarify_text", None)
             s.state = "IDLE"
             await self.usual(s)
+            return
+        if s.state == "CLARIFYING" and is_fresh_request(text):
+            # A new instruction is not an answer to the pending question; merging it re-asked the same question
+            # forever (phrase sweep, 27 Dec: six identical "Which item do you mean?" in a row).
+            s.pending.pop("clarify_text", None)
+            s.state = "IDLE"
+        if await self.quick_route(s, text):  # deterministic follow-ups; no model call
             return
         combined = text
         if s.state == "CLARIFYING" and s.pending.get("clarify_text"):
@@ -543,6 +569,12 @@ class GenieAgent:
             return None, "Your cart is empty. What would you like to order?"
         if referent:
             words = [w for w in referent.lower().split() if w not in {"the", "a", "my", "it"}]
+            ordinal = next((ORDINALS[w] for w in words if w in ORDINALS), None)
+            if ordinal is not None and set(words) <= set(ORDINALS) | {"item", "one", "dish", "line", "thing"}:
+                if -len(lines) <= ordinal < len(lines):  # "the second item" is the second cart line
+                    return lines[ordinal], None
+                return None, (f"Your cart has {len(lines)} item{'s' if len(lines) > 1 else ''}: "
+                              f"{', '.join(ln['name'] for ln in lines)}. Which one do you mean?")
             matches = [ln for ln in lines if all(w in ln["name"].lower() for w in words)]
             if len(matches) == 1:
                 return matches[0], None
@@ -581,7 +613,7 @@ class GenieAgent:
         await self.emit({"type": "cart", "cart": out.data})
         await self.preview(s)
 
-    async def swap(self, s: SessionState, intent: Intent, original: str) -> None:
+    async def swap(self, s: SessionState, intent: Intent, original: str, cheaper: bool = False) -> None:
         cart = await self._cart()
         if not cart.ok:
             await self.say(s, self.explain_error(cart))
@@ -602,7 +634,10 @@ class GenieAgent:
             return (0 if same_base else 1, 0 if same_type else 1)
 
         options = [d for d in menu.data["dishes"] if d["orderable"] and d["dish_id"] != line["dish_id"]]
-        if intent.spice_relative == "less":
+        if cheaper:  # same restaurant, strictly cheaper, closest kind of dish first, then rating
+            options = [d for d in options if d["price_inr"] < line["unit_price_inr"]]
+            options.sort(key=lambda d: (*affinity(d), -d["rating"], -d["price_inr"], d["dish_id"]))
+        elif intent.spice_relative == "less":
             options = [d for d in options if d["spice_level"] < cur_spice]
             options.sort(key=lambda d: (*affinity(d), cur_spice - d["spice_level"], -d["rating"],
                                         abs(d["price_inr"] - line["unit_price_inr"]), d["dish_id"]))
@@ -614,7 +649,9 @@ class GenieAgent:
             options = [d for d in options if current is None or d["base_name"] != current["base_name"]]
             options.sort(key=lambda d: (affinity(d)[1], -d["rating"], abs(d["price_inr"] - line["unit_price_inr"]), d["dish_id"]))
         if not options:
-            await self.say(s, f"I couldn't find a suitable replacement for {line['name']} at this restaurant.")
+            what = f"cheaper than {line['name']} (₹{line['unit_price_inr']})" if cheaper else \
+                f"a suitable replacement for {line['name']}"
+            await self.say(s, f"I couldn't find {what} at this restaurant that fits your profile.")
             return
         new = options[0]
         removed = await self.call("add_to_cart", {"dish_id": line["dish_id"], "quantity": 0, "mode": "set"})
@@ -629,7 +666,12 @@ class GenieAgent:
             return
         s.pending["last_dish_id"] = new["dish_id"]
         await self.emit({"type": "cart", "cart": added.data})
-        await self.say(s, f"Swapped {line['name']} (spice {cur_spice}) for {new['name']} (spice {new['spice_level']}).")
+        if cheaper:
+            await self.say(s, f"Swapped {line['name']} (₹{line['unit_price_inr']}) for {new['name']} "
+                              f"(₹{new['price_inr']}).")
+        else:
+            await self.say(s, f"Swapped {line['name']} (spice {cur_spice}) for {new['name']} "
+                              f"(spice {new['spice_level']}).")
         await self.preview(s)
 
     async def remove(self, s: SessionState, intent: Intent, original: str) -> None:
@@ -723,6 +765,56 @@ class GenieAgent:
             await self.say(s, templates.replace_cart_question(cart.data["restaurant"]["name"], proposal))
             return
         await self.say(s, f"No other restaurant has {base} that fits your restrictions. Your cart is unchanged.")
+
+    async def quick_route(self, s: SessionState, text: str) -> bool:
+        """Follow-ups whose meaning is fixed, answered from the cart without the model (phrase sweep, 27 Dec: the
+        rule-based extractor searched for dishes named "one", "what final price" and "cancel that")."""
+        t = text.strip().lower()
+        if PRICE_RE.search(t):
+            s.pending.pop("clarify_text", None)
+            cart = await self._cart()
+            if cart.ok and cart.data["lines"]:
+                await self.preview(s)  # the preview is the authoritative total: items, fees, payable
+            else:
+                s.state = "IDLE"
+                await self.say(s, "Your cart is empty, so there is no price yet. What would you like to eat?")
+            return True
+        if ANOTHER_RE.match(t):
+            cart = await self._cart()
+            if not cart.ok or not cart.data["lines"]:
+                return False  # nothing to add to: let the normal path ask what they want
+            s.pending.pop("clarify_text", None)
+            s.state = "IDLE"
+            lines = cart.data["lines"]
+            if len(lines) > 1:
+                names = ", ".join(ln["name"] for ln in lines)
+                await self.ask(s, f"One more of which item: {names}?", "")
+                return True
+            await self.set_quantity(s, Intent(action="set_quantity", quantity=min(lines[0]["quantity"] + 1,
+                                                                                    MAX_QUANTITY)), text)
+            return True
+        if CHEAPER_RE.search(t) and not re.search(r"\d", t):  # "under 200" is a budget, handled by the model path
+            cart = await self._cart()
+            if not cart.ok or not cart.data["lines"]:
+                return False
+            s.pending.pop("clarify_text", None)
+            s.state = "IDLE"
+            await self.swap(s, Intent(action="swap"), text, cheaper=True)
+            return True
+        if DROP_RE.match(t):
+            s.pending.pop("clarify_text", None)
+            if s.state == "PLACED" and t.startswith("cancel"):
+                s.state = "IDLE"
+                await self.cancel(s, Intent(action="cancel_order"), text)
+                return True
+            if s.state == "PLACED":  # never cancel a placed order on a vague phrase, and never pretend it isn't placed
+                await self.say(s, "Your order is already placed. Say 'cancel my order' and I'll cancel it, if the "
+                                  "restaurant hasn't started preparing it.")
+                return True
+            s.state = "IDLE"
+            await self.say(s, "Okay, nothing will be ordered. Tell me what you'd like instead.")
+            return True
+        return False
 
     async def show_cart(self, s: SessionState, intent: Intent, original: str) -> None:
         out = await self._cart()

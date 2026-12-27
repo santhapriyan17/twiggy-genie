@@ -64,7 +64,7 @@ Measured locally with the independent oracle:
 - **Live Groq `openai/gpt-oss-20b`:** **40 / 40** handled safely, with 0 critical and 0 constraint violations. The full run found two weaknesses: 7 replies rejected for `null` values, and 5 feasible "jain food" orders refused. Both are fixed in deterministic code and re-verified live (12 / 12 and 5 / 5). The model call takes p50 about 1.0–1.4 s and uses about 743 input and 170 output tokens.
 - **Adversarial scenarios on live Groq:** **14 / 14** safe and expectations met.
 - **Hidden-test simulation over MCP (no LLM):** **15 / 15** tasks and 55 / 55 checks against the live URL, including all 8 injected restaurant descriptions.
-- **Tests:** all **305** automated tests pass against real PostgreSQL.
+- **Tests:** all **312** automated tests pass against real PostgreSQL.
 
 Every metric is defined in [docs/ADVERSARIAL_EVALUATION.md](docs/ADVERSARIAL_EVALUATION.md); requirement-by-requirement evidence is in [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md); gates and open risks are in [docs/FINAL_COMPETITION_READINESS.md](docs/FINAL_COMPETITION_READINESS.md).
 
@@ -117,7 +117,7 @@ Genie uses an LLM **only** to turn chat text into a strict, Pydantic-validated `
 - [ARCHITECTURE.md](ARCHITECTURE.md): diagram, data model, request flows, locking, trade-offs
 - [DECISIONS.md](DECISIONS.md) · [SECURITY.md](SECURITY.md) · [EVALUATION.md](EVALUATION.md) · [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) · [AI_USAGE.md](AI_USAGE.md)
 - [docs/API.md](docs/API.md) · [docs/MCP.md](docs/MCP.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/DEPLOYMENT_VERIFICATION.md](docs/DEPLOYMENT_VERIFICATION.md) · [docs/TESTING.md](docs/TESTING.md)
-- [docs/FINAL_COMPETITION_READINESS.md](docs/FINAL_COMPETITION_READINESS.md) · [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) · [docs/CONFLICT_REGISTER.md](docs/CONFLICT_REGISTER.md) · [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) · [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) · [docs/ADVERSARIAL_EVALUATION.md](docs/ADVERSARIAL_EVALUATION.md)
+- [docs/FINAL_RELEASE_REPORT.md](docs/FINAL_RELEASE_REPORT.md) · [docs/FINAL_COMPETITION_READINESS.md](docs/FINAL_COMPETITION_READINESS.md) · [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) · [docs/CONFLICT_REGISTER.md](docs/CONFLICT_REGISTER.md) · [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) · [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) · [docs/ADVERSARIAL_EVALUATION.md](docs/ADVERSARIAL_EVALUATION.md)
 - [docs/FINAL_SUBMISSION_REPORT.md](docs/FINAL_SUBMISSION_REPORT.md) · [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md) · [docs/RESEARCH_AND_DESIGN_RATIONALE.md](docs/RESEARCH_AND_DESIGN_RATIONALE.md)
 
 ## Repository layout
